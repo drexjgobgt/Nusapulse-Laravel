@@ -1,8 +1,15 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// PIHPS publishes the day's prices in the morning; 06:30 WIB matches the old project.
+Schedule::command('nusapulse:ingest')
+    ->dailyAt('06:30')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping(60);
+
+// WFP updates monthly.
+Schedule::command('nusapulse:import-wfp')
+    ->monthlyOn(20, '07:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping(60);

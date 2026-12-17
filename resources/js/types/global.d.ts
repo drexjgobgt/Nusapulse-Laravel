@@ -10,7 +10,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
-            auth: Auth;
+            auth: Auth & { isAdmin: boolean };
+            unreadNotifications: number;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

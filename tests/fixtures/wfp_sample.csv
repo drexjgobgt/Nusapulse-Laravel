@@ -1,0 +1,6 @@
+date,admin1,admin2,market,market_id,latitude,longitude,category,commodity,commodity_id,unit,priceflag,pricetype,currency,price,usdprice
+#date,#adm1+name,#adm2+name,#loc+market+name,#loc+market+code,#geo+lat,#geo+lon,#item+type,#item+name,#item+code,#item+unit,#item+price+flag,#item+price+type,#currency+code,#value,#value+usd
+2026-10-15,JAWA BARAT,KOTA BANDUNG,Pasar Kosambi,2856,-6.92,107.62,cereals and tubers,Rice (medium quality),753,KG,actual,Retail,IDR,14900,0.88
+2026-11-15,JAWA BARAT,KOTA BANDUNG,Pasar Kosambi,2856,-6.92,107.62,cereals and tubers,Rice (medium quality),753,KG,actual,Retail,IDR,15100,0.90
+2026-11-15,,,National Average,974,,,cereals and tubers,Rice (medium quality),753,KG,aggregate,Retail,IDR,14500,0.86
+2026-11-15,ACEH,KOTA BANDA ACEH,Pasar Aceh,9999,5.5,95.3,cereals and tubers,Rice (medium quality),753,KG,actual,Retail,IDR,14000,0.83
