@@ -12,17 +12,22 @@ class DatabaseSeeder extends Seeder
         $this->call(ReferenceSeeder::class);
 
         // Local accounts for trying both roles. Change the passwords before any deployment.
-        User::updateOrCreate(['email' => env('NUSAPULSE_ADMIN_EMAIL', 'admin@nusapulse.test')], [
+        $admin = User::firstOrNew(['email' => (string) config('nusapulse.seed.admin_email')]);
+        $admin->forceFill([
             'name' => 'Admin NusaPulse',
-            'password' => env('NUSAPULSE_ADMIN_PASSWORD', 'password'),
+            'password' => (string) config('nusapulse.seed.admin_password'),
             'role' => User::ROLE_ADMIN,
             'email_verified_at' => now(),
-        ]);
-        User::updateOrCreate(['email' => 'pengguna@nusapulse.test'], [
-            'name' => 'Pengguna Contoh',
-            'password' => 'password',
-            'role' => User::ROLE_USER,
-            'email_verified_at' => now(),
-        ]);
+        ])->save();
+
+        if (app()->environment('local', 'testing')) {
+            $user = User::firstOrNew(['email' => 'pengguna@nusapulse.test']);
+            $user->forceFill([
+                'name' => 'Pengguna Contoh',
+                'password' => 'password',
+                'role' => User::ROLE_USER,
+                'email_verified_at' => now(),
+            ])->save();
+        }
     }
 }

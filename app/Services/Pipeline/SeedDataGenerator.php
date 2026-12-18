@@ -17,8 +17,14 @@ class SeedDataGenerator
     public function generate(int $days = 90): int
     {
         mt_srand(20261217);
-        $base = collect(require database_path('data/reference.php'))['commodities'];
-        $basePrice = collect($base)->mapWithKeys(fn ($c) => [$c[0] => $c[4]]);
+        $data = require __DIR__.'/../../../database/data/reference.php';
+        $rows = is_array($data) && isset($data['commodities']) && is_array($data['commodities']) ? $data['commodities'] : [];
+        $basePrice = [];
+        foreach ($rows as $row) {
+            if (is_array($row) && isset($row[0], $row[4])) {
+                $basePrice[(string) $row[0]] = (int) $row[4];
+            }
+        }
         $end = now('Asia/Jakarta')->startOfDay();
         $now = now();
 

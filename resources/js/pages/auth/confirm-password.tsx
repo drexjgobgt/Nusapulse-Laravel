@@ -61,6 +61,5 @@ export default function ConfirmPassword() {
 
 ConfirmPassword.layout = {
     title: 'Konfirmasi kata sandi',
-    description:
-        'Bagian ini butuh konfirmasi. Masukkan kata sandi Anda dulu.',
+    description: 'Bagian ini butuh konfirmasi. Masukkan kata sandi Anda dulu.',
 };

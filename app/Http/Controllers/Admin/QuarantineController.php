@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuarantinedRecord;
+use App\Services\Pipeline\PipelineBusyException;
 use App\Services\Pipeline\QuarantineReviewer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,13 @@ class QuarantineController extends Controller
     public function reprocess(Request $request, QuarantinedRecord $record, QuarantineReviewer $reviewer): RedirectResponse
     {
         abort_unless($record->status === QuarantinedRecord::PENDING, 409);
-        $result = $reviewer->reprocess($record, $request->user());
+        try {
+            $result = $reviewer->reprocess($record, $request->user());
+        } catch (PipelineBusyException $e) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
+
+            return back();
+        }
         Inertia::flash('toast', $result['ok']
             ? ['type' => 'success', 'message' => 'Baris lolos validasi dan sudah masuk data harga.']
             : ['type' => 'error', 'message' => 'Masih gagal validasi: '.$result['rules']]);

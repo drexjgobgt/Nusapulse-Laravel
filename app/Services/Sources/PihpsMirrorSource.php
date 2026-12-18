@@ -32,8 +32,8 @@ class PihpsMirrorSource implements Source
     public function fetch(Collection $regions, int $days): array
     {
         $commodities = Commodity::all();
-        $provinces = $regions->pluck('province.name')->filter()->unique();
-        $targets = $regions->pluck('name')->all();
+        $provinces = $regions->pluck('province.name')->filter()->unique()->values()->all();
+        $targets = array_values(array_map('strval', $regions->pluck('name')->all()));
 
         $rows = [];
         $attempts = 0;

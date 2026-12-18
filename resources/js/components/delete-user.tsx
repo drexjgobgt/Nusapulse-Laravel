@@ -44,11 +44,11 @@ export default function DeleteUser() {
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>
-                            Yakin ingin menghapus akun?
-                        </DialogTitle>
+                        <DialogTitle>Yakin ingin menghapus akun?</DialogTitle>
                         <DialogDescription>
-                            Akun beserta watchlist, notifikasi, dan token API akan dihapus permanen. Masukkan kata sandi untuk melanjutkan.
+                            Akun beserta watchlist, notifikasi, dan token API
+                            akan dihapus permanen. Masukkan kata sandi untuk
+                            melanjutkan.
                         </DialogDescription>
 
                         <Form

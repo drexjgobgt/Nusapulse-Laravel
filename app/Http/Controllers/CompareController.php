@@ -19,7 +19,7 @@ class CompareController extends Controller
             'commodity' => ['nullable', 'integer', 'exists:commodities,id'],
             'date' => ['nullable', 'date'],
         ]);
-        $commodity = Commodity::find($validated['commodity'] ?? null)
+        $commodity = Commodity::where('id', $validated['commodity'] ?? 0)->first()
             ?? Commodity::where('name', 'Beras Kualitas Medium I')->first()
             ?? Commodity::first();
         $date = $validated['date'] ?? Lookups::latestDate();
@@ -76,10 +76,10 @@ class CompareController extends Controller
                 DB::raw('avg(case when region_id is not null then price_idr end) as regions'),
             ]);
 
-        return $rows->map(fn ($r) => [
+        return array_values($rows->map(fn ($r) => [
             'month' => substr((string) $r->getRawOriginal('month'), 0, 7),
-            'national' => $r->national === null ? null : round((float) $r->national),
-            'regions' => $r->regions === null ? null : round((float) $r->regions),
-        ])->all();
+            'national' => $r->getAttribute('national') === null ? null : round((float) $r->getAttribute('national')),
+            'regions' => $r->getAttribute('regions') === null ? null : round((float) $r->getAttribute('regions')),
+        ])->all());
     }
 }

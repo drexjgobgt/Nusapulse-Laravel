@@ -14,7 +14,10 @@ class QueryRunner
     {
         $commodity = $intent->commodityId ? Commodity::find($intent->commodityId) : null;
         $region = $intent->regionId ? Region::find($intent->regionId) : null;
-        $latest = PriceMetric::max('observed_on');
+        $latest = PriceMetric::query()
+            ->when($commodity, fn ($q) => $q->where('commodity_id', $commodity->id))
+            ->when($region, fn ($q) => $q->where('region_id', $region->id))
+            ->max('observed_on');
         $latest = $latest ? substr((string) $latest, 0, 10) : now()->toDateString();
         $from = now()->parse($latest)->subDays($intent->days - 1)->toDateString();
 
@@ -30,8 +33,8 @@ class QueryRunner
 
         $interpretation = [
             'Dibaca oleh: '.($intent->parser === 'gemini' ? 'Gemini (lalu dicek ulang)' : 'pencocok kata kunci lokal'),
-            'Komoditas: '.($commodity?->name ?? 'semua'),
-            'Wilayah: '.($region?->name ?? 'semua'),
+            'Komoditas: '.($commodity->name ?? 'semua'),
+            'Wilayah: '.($region->name ?? 'semua'),
         ];
 
         [$title, $query] = match ($intent->type) {
@@ -49,14 +52,14 @@ class QueryRunner
             $interpretation[] = "Tanggal data: {$latest}";
         }
 
-        $rows = $query->limit(200)->get()->map(fn ($r) => [
+        $rows = array_values($query->limit(200)->get()->map(fn ($r) => [
             'observed_on' => $r->observed_on->toDateString(),
             'commodity' => $r->commodity,
             'region' => $r->region,
             'price_idr' => $r->price_idr,
             'wow_pct' => $r->wow_pct === null ? null : round($r->wow_pct, 1),
             'source' => $r->source,
-        ])->all();
+        ])->all());
 
         return [
             'title' => $title,

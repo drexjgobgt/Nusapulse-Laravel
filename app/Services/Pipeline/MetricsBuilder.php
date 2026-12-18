@@ -5,6 +5,7 @@ namespace App\Services\Pipeline;
 use App\Models\PriceMetric;
 use App\Models\PriceObservation;
 use App\Models\WeatherObservation;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -124,7 +125,7 @@ class MetricsBuilder
     {
         $dates = array_keys($series);
         // Whole days since the epoch: integer arithmetic instead of date objects in the inner loops.
-        $days = array_map(fn ($d) => intdiv(strtotime($d.' UTC'), 86400), $dates);
+        $days = array_map(fn ($d) => intdiv(CarbonImmutable::parse($d, 'UTC')->getTimestamp(), 86400), $dates);
         $prices = array_map(fn ($d) => $series[$d]['price'], $dates);
         $minHistory = config('nusapulse.min_history');
         $out = [];

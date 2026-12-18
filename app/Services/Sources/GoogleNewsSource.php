@@ -2,7 +2,8 @@
 
 namespace App\Services\Sources;
 
-use Carbon\CarbonImmutable as Carbon;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
@@ -10,8 +11,9 @@ use Illuminate\Support\Facades\Http;
 class GoogleNewsSource
 {
     /** @return list<array{title: string, link: string, published: string}> */
-    public function headlines(string $commodity, string $region, Carbon $until, int $limit = 5): array
+    public function headlines(string $commodity, string $region, CarbonInterface $until, int $limit = 5): array
     {
+        $until = CarbonImmutable::instance($until);
         $start = $until->subDays(7)->toDateString();
         $before = $until->addDay()->toDateString();
         try {

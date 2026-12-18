@@ -26,7 +26,9 @@ export function ConfirmDelete({
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm">{label}</Button>
+                <Button variant="outline" size="sm">
+                    {label}
+                </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogTitle>{title}</DialogTitle>
@@ -35,9 +37,15 @@ export function ConfirmDelete({
                     {({ processing }) => (
                         <DialogFooter className="gap-2">
                             <DialogClose asChild>
-                                <Button variant="secondary" type="button">Batal</Button>
+                                <Button variant="secondary" type="button">
+                                    Batal
+                                </Button>
                             </DialogClose>
-                            <Button variant="destructive" type="submit" disabled={processing}>
+                            <Button
+                                variant="destructive"
+                                type="submit"
+                                disabled={processing}
+                            >
                                 {label}
                             </Button>
                         </DialogFooter>

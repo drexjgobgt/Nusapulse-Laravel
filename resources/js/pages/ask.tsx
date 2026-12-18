@@ -24,7 +24,15 @@ const EXAMPLES = [
     'Komoditas yang naik paling tinggi minggu ini di Bandung',
 ];
 
-export default function Ask({ question, gemini, result }: { question: string | null; gemini: boolean; result: Result | null }) {
+export default function Ask({
+    question,
+    gemini,
+    result,
+}: {
+    question: string | null;
+    gemini: boolean;
+    result: Result | null;
+}) {
     const [text, setText] = useState(question ?? '');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -32,12 +40,17 @@ export default function Ask({ question, gemini, result }: { question: string | n
     const submit = (q: string) => {
         setText(q);
         setError(null);
-        router.get(ask.url(), { q }, {
-            preserveScroll: true,
-            onStart: () => setLoading(true),
-            onFinish: () => setLoading(false),
-            onError: (errors) => setError(errors.q ?? 'Pertanyaan belum bisa diproses.'),
-        });
+        router.get(
+            ask.url(),
+            { q },
+            {
+                preserveScroll: true,
+                onStart: () => setLoading(true),
+                onFinish: () => setLoading(false),
+                onError: (errors) =>
+                    setError(errors.q ?? 'Pertanyaan belum bisa diproses.'),
+            },
+        );
     };
 
     const onSubmit = (event: FormEvent) => {
@@ -72,7 +85,12 @@ export default function Ask({ question, gemini, result }: { question: string | n
 
                 <Panel>
                     <form onSubmit={onSubmit} className="space-y-3">
-                        <label htmlFor="question" className="block text-sm font-medium">Pertanyaan</label>
+                        <label
+                            htmlFor="question"
+                            className="block text-sm font-medium"
+                        >
+                            Pertanyaan
+                        </label>
                         <textarea
                             id="question"
                             value={text}
@@ -80,13 +98,24 @@ export default function Ask({ question, gemini, result }: { question: string | n
                             rows={3}
                             maxLength={500}
                             aria-invalid={error ? true : undefined}
-                            aria-describedby={error ? 'question-error' : undefined}
+                            aria-describedby={
+                                error ? 'question-error' : undefined
+                            }
                             className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
                             placeholder="Contoh: harga beras medium termurah hari ini"
                         />
-                        {error && <p id="question-error" className="text-sm text-destructive">{error}</p>}
+                        {error && (
+                            <p
+                                id="question-error"
+                                className="text-sm text-destructive"
+                            >
+                                {error}
+                            </p>
+                        )}
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span className="text-xs text-muted-foreground">{text.length}/500</span>
+                            <span className="text-xs text-muted-foreground">
+                                {text.length}/500
+                            </span>
                             <Button type="submit" disabled={loading}>
                                 {loading && <Spinner />}
                                 {loading ? 'Mencari' : 'Tanyakan'}
@@ -108,34 +137,66 @@ export default function Ask({ question, gemini, result }: { question: string | n
                 </Panel>
 
                 {result && (
-                    <Panel title={result.title} description={result.interpretation.join(' · ')}>
+                    <Panel
+                        title={result.title}
+                        description={result.interpretation.join(' · ')}
+                    >
                         {result.rows.length === 0 ? (
                             <EmptyState title="Tidak ada data yang cocok">
-                                Coba sebut nama komoditas atau kota dengan lebih jelas, misalnya "cabai rawit merah" atau "Makassar".
+                                Coba sebut nama komoditas atau kota dengan lebih
+                                jelas, misalnya "cabai rawit merah" atau
+                                "Makassar".
                             </EmptyState>
                         ) : (
-                            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel, bisa digeser ke samping">
+                            <div
+                                className="overflow-x-auto"
+                                tabIndex={0}
+                                role="region"
+                                aria-label="Tabel, bisa digeser ke samping"
+                            >
                                 <table className="w-full min-w-[640px] text-sm">
-                                    <caption className="sr-only">{result.title}</caption>
+                                    <caption className="sr-only">
+                                        {result.title}
+                                    </caption>
                                     <thead>
                                         <tr className="border-b text-left text-xs text-muted-foreground">
                                             {result.columns.map((c) => (
-                                                <th key={c.key} scope="col" className="py-2 pr-3 font-normal">{c.label}</th>
+                                                <th
+                                                    key={c.key}
+                                                    scope="col"
+                                                    className="py-2 pr-3 font-normal"
+                                                >
+                                                    {c.label}
+                                                </th>
                                             ))}
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {result.rows.map((row, i) => (
-                                            <tr key={i} className="border-b last:border-0">
+                                            <tr
+                                                key={i}
+                                                className="border-b last:border-0"
+                                            >
                                                 {result.columns.map((c) => (
-                                                    <td key={c.key} className="py-2.5 pr-3 whitespace-nowrap">{cell(c.key, row[c.key])}</td>
+                                                    <td
+                                                        key={c.key}
+                                                        className="py-2.5 pr-3 whitespace-nowrap"
+                                                    >
+                                                        {cell(
+                                                            c.key,
+                                                            row[c.key],
+                                                        )}
+                                                    </td>
                                                 ))}
                                             </tr>
                                         ))}
                                     </tbody>
                                 </table>
                                 {result.rows.length === 200 && (
-                                    <p className="mt-3 text-xs text-muted-foreground">Hanya 200 baris pertama yang ditampilkan.</p>
+                                    <p className="mt-3 text-xs text-muted-foreground">
+                                        Hanya 200 baris pertama yang
+                                        ditampilkan.
+                                    </p>
                                 )}
                             </div>
                         )}

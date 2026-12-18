@@ -272,8 +272,7 @@ export default function TwoFactorSetupModal({
         if (showVerificationStep) {
             return {
                 title: 'Cek kode autentikasi',
-                description:
-                    'Masukkan 6 digit kode dari aplikasi autentikator',
+                description: 'Masukkan 6 digit kode dari aplikasi autentikator',
                 buttonText: 'Lanjut',
             };
         }

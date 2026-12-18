@@ -63,13 +63,13 @@ class PriceAlert extends Notification implements ShouldQueue
     /** @return list<string> */
     private function lines(): array
     {
-        return $this->hits->map(fn (PriceMetric $m) => sprintf(
+        return array_values($this->hits->map(fn (PriceMetric $m) => sprintf(
             '%s: Rp %s (%s%s%%) pada %s',
             $m->region->name,
             number_format($m->price_idr, 0, ',', '.'),
             $m->wow_pct >= 0 ? '+' : '',
             number_format((float) $m->wow_pct, 1, ',', '.'),
             $m->observed_on->toDateString(),
-        ))->all();
+        ))->all());
     }
 }

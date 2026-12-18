@@ -19,14 +19,14 @@ Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
 
 ### Palet (token di `resources/css/app.css`)
 
-| Token | Terang | Gelap | Alasan |
-|---|---|---|---|
-| background | #f6f7f3 | #11130e | Putih kertas sedikit hangat, terasa seperti lembar cetak |
-| foreground / primary | #232723 | #eef0e8 | Tinta, bukan hitam murni, agar kontras tinggi tanpa kasar |
-| muted-foreground | #59634f | #aab19e | Teks sekunder yang tetap lolos WCAG AA di atas background |
-| border | #e3e6dc | #2c3226 | Garis tipis pemisah, bukan bayangan |
-| olive (aksen) | #55663f | #b6c98f | Satu aksen hijau zaitun, dekat dengan warna pasar dan hasil bumi |
-| olive-soft | #e8eddc | #283020 | Latar lembut untuk sorotan kecil (baris terpilih, chip aktif) |
+| Token                | Terang  | Gelap   | Alasan                                                           |
+| -------------------- | ------- | ------- | ---------------------------------------------------------------- |
+| background           | #f6f7f3 | #11130e | Putih kertas sedikit hangat, terasa seperti lembar cetak         |
+| foreground / primary | #232723 | #eef0e8 | Tinta, bukan hitam murni, agar kontras tinggi tanpa kasar        |
+| muted-foreground     | #59634f | #aab19e | Teks sekunder yang tetap lolos WCAG AA di atas background        |
+| border               | #e3e6dc | #2c3226 | Garis tipis pemisah, bukan bayangan                              |
+| olive (aksen)        | #55663f | #b6c98f | Satu aksen hijau zaitun, dekat dengan warna pasar dan hasil bumi |
+| olive-soft           | #e8eddc | #283020 | Latar lembut untuk sorotan kecil (baris terpilih, chip aktif)    |
 
 - Merah dan kuning hanya muncul di pill status dan penanda anomali, karena artinya memang "bahaya" dan "peringatan".
 - Tema: ada toggle Terang, Gelap, Sistem. Alasan: dipakai di kantor (terang) dan malam hari (gelap); keduanya diverifikasi.

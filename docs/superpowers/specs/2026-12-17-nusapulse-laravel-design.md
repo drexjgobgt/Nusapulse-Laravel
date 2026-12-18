@@ -43,16 +43,16 @@ new repository. The old repository stays untouched as a reference.
 
 ## Data sources (tested 2026-12-17)
 
-| Source | What | Access |
-| --- | --- | --- |
-| PIHPS Bank Indonesia (official site endpoints) | daily retail price, province and city | keyless JSON |
-| PIHPS mirror (harga-pangan.fly.dev) | daily retail price, kabupaten/kota | keyless JSON, unofficial |
-| WFP VAM via HDX | monthly market prices since 2007, IDR and USD | keyless CSV |
-| Open-Meteo | daily weather history | keyless |
-| NASA POWER | gridded daily weather | keyless |
-| BMKG | 3-day forecast, never used as history | keyless |
-| Google News RSS | headlines for explanation context | keyless |
-| Gemini | explanation + question parsing | optional key |
+| Source                                         | What                                          | Access                   |
+| ---------------------------------------------- | --------------------------------------------- | ------------------------ |
+| PIHPS Bank Indonesia (official site endpoints) | daily retail price, province and city         | keyless JSON             |
+| PIHPS mirror (harga-pangan.fly.dev)            | daily retail price, kabupaten/kota            | keyless JSON, unofficial |
+| WFP VAM via HDX                                | monthly market prices since 2007, IDR and USD | keyless CSV              |
+| Open-Meteo                                     | daily weather history                         | keyless                  |
+| NASA POWER                                     | gridded daily weather                         | keyless                  |
+| BMKG                                           | 3-day forecast, never used as history         | keyless                  |
+| Google News RSS                                | headlines for explanation context             | keyless                  |
+| Gemini                                         | explanation + question parsing                | optional key             |
 
 Prices are stored per source. Daily metrics use one price per region, commodity
 and date by priority: BI official, then mirror, then SEED.

@@ -11,12 +11,12 @@ class RegionResolver
     /** @var array<string, int> */
     private array $map = [];
 
-    public function __construct()
+    public function __construct(?string $source = null)
     {
         foreach (Region::all(['id', 'name']) as $region) {
             $this->map[self::normalize($region->name)] = $region->id;
         }
-        foreach (RegionAlias::all(['raw_name', 'region_id']) as $alias) {
+        foreach (RegionAlias::query()->when($source, fn ($q) => $q->where('source', $source))->get(['raw_name', 'region_id']) as $alias) {
             $this->map[self::normalize($alias->raw_name)] = $alias->region_id;
         }
     }

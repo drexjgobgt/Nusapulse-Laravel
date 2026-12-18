@@ -54,7 +54,8 @@ export default function ManageTwoFactor(props: Props) {
             {twoFactorEnabled ? (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        Saat masuk, Anda diminta kode acak dari aplikasi autentikator (TOTP) di ponsel.
+                        Saat masuk, Anda diminta kode acak dari aplikasi
+                        autentikator (TOTP) di ponsel.
                     </p>
 
                     <div className="relative inline">
@@ -80,7 +81,9 @@ export default function ManageTwoFactor(props: Props) {
             ) : (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        Setelah verifikasi dua langkah aktif, Anda diminta kode dari aplikasi autentikator (TOTP) di ponsel setiap kali masuk.
+                        Setelah verifikasi dua langkah aktif, Anda diminta kode
+                        dari aplikasi autentikator (TOTP) di ponsel setiap kali
+                        masuk.
                     </p>
 
                     <div>

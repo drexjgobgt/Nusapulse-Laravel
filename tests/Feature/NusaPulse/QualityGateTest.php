@@ -2,6 +2,7 @@
 
 use App\Models\Commodity;
 use App\Models\Region;
+use App\Models\RegionAlias;
 use App\Services\Pipeline\QualityGate;
 use App\Services\Pipeline\RegionResolver;
 
@@ -57,4 +58,15 @@ it('matches close spellings but not loose guesses', function () {
 
     expect($resolver->resolve('Kota  Surabaya.'))->toBe(Region::where('bps_code', '3578')->value('id'))
         ->and($resolver->resolve('Surakarta'))->toBeNull();
+});
+
+it('keeps aliases scoped to their source', function () {
+    $bandung = Region::where('bps_code', '3273')->value('id');
+    $medan = Region::where('bps_code', '1271')->value('id');
+    RegionAlias::create(['source' => 'WFP', 'raw_name' => 'Bandung Raya', 'region_id' => $bandung]);
+    RegionAlias::create(['source' => 'PIHPS_MIRROR', 'raw_name' => 'Bandung Raya', 'region_id' => $medan]);
+
+    expect((new RegionResolver('WFP'))->resolve('Bandung Raya'))->toBe($bandung)
+        ->and((new RegionResolver('PIHPS_MIRROR'))->resolve('Bandung Raya'))->toBe($medan)
+        ->and((new RegionResolver('BI_PIHPS'))->resolve('Bandung Raya'))->toBeNull();
 });

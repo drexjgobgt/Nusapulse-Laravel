@@ -25,9 +25,12 @@ type Record = {
 
 // What each rule means and what the admin can do about it.
 const RULES: { [rule: string]: string } = {
-    UNMAPPED_REGION: 'Nama wilayah tidak dikenal. Tambahkan alias, lalu proses ulang.',
-    UNKNOWN_COMMODITY: 'Nama komoditas tidak ada di daftar. Tambahkan komoditas atau tolak.',
-    UNIT_MISMATCH: 'Satuan sumber berbeda dari katalog. Satuan tidak dikonversi otomatis.',
+    UNMAPPED_REGION:
+        'Nama wilayah tidak dikenal. Tambahkan alias, lalu proses ulang.',
+    UNKNOWN_COMMODITY:
+        'Nama komoditas tidak ada di daftar. Tambahkan komoditas atau tolak.',
+    UNIT_MISMATCH:
+        'Satuan sumber berbeda dari katalog. Satuan tidak dikonversi otomatis.',
     PRICE_OUT_OF_RANGE: 'Harga di luar Rp1.000 sampai Rp500.000.',
     BAD_DATE: 'Tanggal tidak valid.',
     RAINFALL_OUT_OF_RANGE: 'Curah hujan negatif atau di atas 500 mm.',
@@ -59,15 +62,22 @@ export default function Quarantine({
                     description="Baris yang gagal validasi disimpan di sini, tidak dibuang. Proses ulang memvalidasi lagi dengan data master terbaru dan tidak pernah melewati aturan."
                 />
 
-                <nav aria-label="Status karantina" className="flex flex-wrap gap-2">
+                <nav
+                    aria-label="Status karantina"
+                    className="flex flex-wrap gap-2"
+                >
                     {TABS.map(([key, label]) => (
                         <Link
                             key={key}
-                            href={admin.quarantine.index({ query: { status: key } })}
+                            href={admin.quarantine.index({
+                                query: { status: key },
+                            })}
                             aria-current={status === key ? 'page' : undefined}
                             className={cn(
                                 'inline-flex min-h-10 items-center rounded-md border px-3 text-sm',
-                                status === key ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-accent',
+                                status === key
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-card hover:bg-accent',
                             )}
                         >
                             {label} ({counts[key] ?? 0})
@@ -77,7 +87,9 @@ export default function Quarantine({
 
                 {records.data.length === 0 ? (
                     <EmptyState title="Tidak ada baris di sini">
-                        {status === 'pending' ? 'Semua data terakhir lolos validasi.' : 'Belum ada baris dengan status ini.'}
+                        {status === 'pending'
+                            ? 'Semua data terakhir lolos validasi.'
+                            : 'Belum ada baris dengan status ini.'}
                     </EmptyState>
                 ) : (
                     <div className="grid gap-3">
@@ -91,35 +103,74 @@ export default function Quarantine({
                                 <ul className="space-y-1 text-sm">
                                     {r.rules.map((rule) => (
                                         <li key={rule}>
-                                            <code className="rounded bg-muted px-1 text-xs">{rule}</code>{' '}
-                                            <span className="text-muted-foreground">{RULES[rule] ?? ''}</span>
+                                            <code className="rounded bg-muted px-1 text-xs">
+                                                {rule}
+                                            </code>{' '}
+                                            <span className="text-muted-foreground">
+                                                {RULES[rule] ?? ''}
+                                            </span>
                                         </li>
                                     ))}
                                 </ul>
                                 <details className="mt-3 text-sm">
-                                    <summary className="min-h-10 py-2">Lihat data mentah</summary>
-                                    <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(r.payload, null, 2)}</pre>
+                                    <summary className="min-h-10 py-2">
+                                        Lihat data mentah
+                                    </summary>
+                                    <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs">
+                                        {JSON.stringify(r.payload, null, 2)}
+                                    </pre>
                                 </details>
                                 {status === 'pending' ? (
                                     <div className="mt-4 flex flex-wrap items-end gap-3">
-                                        <Form {...admin.quarantine.reprocess.form(r.id)} options={{ preserveScroll: true }}>
-                                            {({ processing }) => <Button type="submit" disabled={processing}>Proses ulang</Button>}
+                                        <Form
+                                            {...admin.quarantine.reprocess.form(
+                                                r.id,
+                                            )}
+                                            options={{ preserveScroll: true }}
+                                        >
+                                            {({ processing }) => (
+                                                <Button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                >
+                                                    Proses ulang
+                                                </Button>
+                                            )}
                                         </Form>
-                                        <Form {...admin.quarantine.reject.form(r.id)} options={{ preserveScroll: true }} className="flex flex-wrap items-end gap-2">
+                                        <Form
+                                            {...admin.quarantine.reject.form(
+                                                r.id,
+                                            )}
+                                            options={{ preserveScroll: true }}
+                                            className="flex flex-wrap items-end gap-2"
+                                        >
                                             {({ processing }) => (
                                                 <>
                                                     <label className="grid gap-1 text-xs text-muted-foreground">
-                                                        Catatan penolakan (opsional)
-                                                        <Input name="note" maxLength={255} className="h-10 w-64 max-w-full" />
+                                                        Catatan penolakan
+                                                        (opsional)
+                                                        <Input
+                                                            name="note"
+                                                            maxLength={255}
+                                                            className="h-10 w-64 max-w-full"
+                                                        />
                                                     </label>
-                                                    <Button type="submit" variant="outline" disabled={processing}>Tolak</Button>
+                                                    <Button
+                                                        type="submit"
+                                                        variant="outline"
+                                                        disabled={processing}
+                                                    >
+                                                        Tolak
+                                                    </Button>
                                                 </>
                                             )}
                                         </Form>
                                     </div>
                                 ) : (
                                     <p className="mt-3 text-xs text-muted-foreground">
-                                        {r.reviewer ?? 'Sistem'}, {formatDateTime(r.reviewed_at)}{r.note ? `: ${r.note}` : ''}
+                                        {r.reviewer ?? 'Sistem'},{' '}
+                                        {formatDateTime(r.reviewed_at)}
+                                        {r.note ? `: ${r.note}` : ''}
                                     </p>
                                 )}
                             </Panel>

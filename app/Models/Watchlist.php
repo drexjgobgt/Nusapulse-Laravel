@@ -45,4 +45,14 @@ class Watchlist extends Model
             default => abs($wowPct) >= $this->threshold_pct,
         };
     }
+
+    /** Latest metric date for this watch's commodity and region, not the global latest date. */
+    public function latestMetricDate(): ?string
+    {
+        $latest = PriceMetric::where('commodity_id', $this->commodity_id)
+            ->when($this->region_id, fn ($q) => $q->where('region_id', $this->region_id))
+            ->max('observed_on');
+
+        return $latest ? substr((string) $latest, 0, 10) : null;
+    }
 }

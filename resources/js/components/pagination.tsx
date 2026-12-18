@@ -19,20 +19,34 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
             </span>
             <div className="flex gap-2">
                 {page.prev_page_url ? (
-                    <Link href={page.prev_page_url} preserveScroll className={linkClass}>
+                    <Link
+                        href={page.prev_page_url}
+                        preserveScroll
+                        className={linkClass}
+                    >
                         Sebelumnya
                     </Link>
                 ) : (
-                    <span aria-disabled="true" className={`${linkClass} opacity-50`}>
+                    <span
+                        aria-disabled="true"
+                        className={`${linkClass} opacity-50`}
+                    >
                         Sebelumnya
                     </span>
                 )}
                 {page.next_page_url ? (
-                    <Link href={page.next_page_url} preserveScroll className={linkClass}>
+                    <Link
+                        href={page.next_page_url}
+                        preserveScroll
+                        className={linkClass}
+                    >
                         Berikutnya
                     </Link>
                 ) : (
-                    <span aria-disabled="true" className={`${linkClass} opacity-50`}>
+                    <span
+                        aria-disabled="true"
+                        className={`${linkClass} opacity-50`}
+                    >
                         Berikutnya
                     </span>
                 )}

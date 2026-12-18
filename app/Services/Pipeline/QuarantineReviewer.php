@@ -13,12 +13,12 @@ use App\Models\WeatherObservation;
  */
 class QuarantineReviewer
 {
-    public function __construct(private IngestPipeline $pipeline, private MetricsBuilder $metrics) {}
+    public function __construct(private IngestPipeline $pipeline) {}
 
     /** @return array{ok: bool, rules: ?string} */
     public function reprocess(QuarantinedRecord $record, User $by): array
     {
-        $gate = new QualityGate(new RegionResolver);
+        $gate = new QualityGate(new RegionResolver($record->source));
         [$valid, $rejected] = $record->domain === 'harga'
             ? $gate->prices([$record->payload])
             : $gate->weather([$record->payload]);
@@ -29,23 +29,24 @@ class QuarantineReviewer
             return ['ok' => false, 'rules' => $rejected[0]['rules']];
         }
 
-        if ($record->domain === 'harga') {
-            $this->pipeline->store($record->source, $valid);
-        } else {
-            WeatherObservation::upsert(
-                array_map(fn ($r) => [...$r, 'source' => $record->source, 'created_at' => now(), 'updated_at' => now()], $valid),
-                ['region_id', 'observed_on', 'source'],
-                ['kind', 'rainfall_mm', 'temp_avg_c', 'humidity_pct', 'updated_at'],
-            );
-        }
+        $this->pipeline->finishWith(function () use ($record, $by, $valid) {
+            if ($record->domain === 'harga') {
+                $this->pipeline->store($record->source, $valid);
+            } else {
+                WeatherObservation::upsert(
+                    array_map(fn ($r) => [...$r, 'source' => $record->source, 'created_at' => now(), 'updated_at' => now()], $valid),
+                    ['region_id', 'observed_on', 'source'],
+                    ['kind', 'rainfall_mm', 'temp_avg_c', 'humidity_pct', 'updated_at'],
+                );
+            }
 
-        $record->update([
-            'status' => QuarantinedRecord::REPROCESSED,
-            'reviewed_by' => $by->id,
-            'reviewed_at' => now(),
-            'review_note' => 'Lolos validasi ulang',
-        ]);
-        $this->metrics->rebuild();
+            $record->update([
+                'status' => QuarantinedRecord::REPROCESSED,
+                'reviewed_by' => $by->id,
+                'reviewed_at' => now(),
+                'review_note' => 'Lolos validasi ulang',
+            ]);
+        }, useAi: true);
 
         return ['ok' => true, 'rules' => null];
     }

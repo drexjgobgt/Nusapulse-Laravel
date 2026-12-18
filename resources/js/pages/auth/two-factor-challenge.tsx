@@ -24,16 +24,14 @@ export default function TwoFactorChallenge() {
         if (showRecoveryInput) {
             return {
                 title: 'Kode pemulihan',
-                description:
-                    'Masukkan salah satu kode pemulihan darurat Anda.',
+                description: 'Masukkan salah satu kode pemulihan darurat Anda.',
                 toggleText: 'masuk dengan kode autentikasi',
             };
         }
 
         return {
             title: 'Kode autentikasi',
-            description:
-                'Masukkan kode dari aplikasi autentikator Anda.',
+            description: 'Masukkan kode dari aplikasi autentikator Anda.',
             toggleText: 'masuk dengan kode pemulihan',
         };
     }, [showRecoveryInput]);

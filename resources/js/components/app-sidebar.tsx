@@ -65,7 +65,11 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch aria-label="NusaPulse, ke ringkasan">
+                            <Link
+                                href={dashboard()}
+                                prefetch
+                                aria-label="NusaPulse, ke ringkasan"
+                            >
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -75,7 +79,9 @@ export function AppSidebar() {
 
             <SidebarContent className="gap-4">
                 <NavMain items={monitor} label="Pantau" />
-                {auth.isAdmin && <NavMain items={manage} label="Kelola (admin)" />}
+                {auth.isAdmin && (
+                    <NavMain items={manage} label="Kelola (admin)" />
+                )}
             </SidebarContent>
 
             <SidebarFooter>

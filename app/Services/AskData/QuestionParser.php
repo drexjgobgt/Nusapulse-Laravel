@@ -38,8 +38,8 @@ class QuestionParser
         $type = match (true) {
             (bool) preg_match('/anomali|lonjakan|melonjak|janggal/', $text) => 'anomalies',
             (bool) preg_match('/termurah|paling murah|terendah/', $text) => 'cheapest',
+            (bool) preg_match('/naik paling|kenaikan terbesar|paling naik|naik tertinggi|kenaikan tertinggi/', $text) => 'biggest_rise',
             (bool) preg_match('/termahal|paling mahal|tertinggi/', $text) => 'most_expensive',
-            (bool) preg_match('/naik paling|kenaikan terbesar|paling naik|naik tertinggi/', $text) => 'biggest_rise',
             (bool) preg_match('/tren|perkembangan|grafik|riwayat|sejak/', $text) => 'trend',
             default => 'latest',
         };
@@ -84,10 +84,16 @@ class QuestionParser
         );
 
         $type = in_array($result['type'] ?? null, QuestionIntent::TYPES, true) ? $result['type'] : 'latest';
-        $commodityId = $commodities->search($result['commodity'] ?? '', true) ?: null;
-        $regionId = $regions->search($result['region'] ?? '', true) ?: null;
+        $commodityId = $commodities->search($result['commodity'] ?? '', true);
+        $regionId = $regions->search($result['region'] ?? '', true);
 
-        return new QuestionIntent($type, $commodityId ?: null, $regionId ?: null, $this->clampDays((int) ($result['days'] ?? 30)), 'gemini');
+        return new QuestionIntent(
+            $type,
+            is_int($commodityId) ? $commodityId : null,
+            is_int($regionId) ? $regionId : null,
+            $this->clampDays((int) ($result['days'] ?? 30)),
+            'gemini',
+        );
     }
 
     private function findCommodity(string $text): ?int

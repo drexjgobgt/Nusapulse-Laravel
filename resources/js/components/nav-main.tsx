@@ -37,7 +37,9 @@ export function NavMain({
                             </Link>
                         </SidebarMenuButton>
                         {item.badge ? (
-                            <SidebarMenuBadge aria-label={`${item.badge} belum dibaca`}>
+                            <SidebarMenuBadge
+                                aria-label={`${item.badge} belum dibaca`}
+                            >
                                 {item.badge}
                             </SidebarMenuBadge>
                         ) : null}

@@ -15,8 +15,28 @@ class RegionController extends Controller
 {
     public function index(): Response
     {
+        $regions = Region::with('province:id,name')
+            ->withCount([
+                'aliases',
+                'metrics',
+                'priceObservations as price_observations_count',
+                'weatherObservations as weather_observations_count',
+                'monthlyMarketPrices as monthly_market_prices_count',
+                'watchlists',
+            ])
+            ->orderBy('name')
+            ->get()
+            ->each(fn (Region $region) => $region->setAttribute('can_delete',
+                (int) $region->getAttribute('aliases_count') === 0
+                && (int) $region->getAttribute('metrics_count') === 0
+                && (int) $region->getAttribute('price_observations_count') === 0
+                && (int) $region->getAttribute('weather_observations_count') === 0
+                && (int) $region->getAttribute('monthly_market_prices_count') === 0
+                && (int) $region->getAttribute('watchlists_count') === 0
+            ));
+
         return Inertia::render('admin/regions', [
-            'regions' => Region::with('province:id,name')->withCount(['aliases', 'metrics'])->orderBy('name')->get(),
+            'regions' => $regions,
             'provinces' => Province::orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -37,8 +57,13 @@ class RegionController extends Controller
 
     public function destroy(Region $region): RedirectResponse
     {
-        if ($region->metrics()->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Wilayah ini sudah punya data harga, jadi tidak bisa dihapus.']);
+        if ($region->metrics()->exists()
+            || $region->priceObservations()->exists()
+            || $region->weatherObservations()->exists()
+            || $region->monthlyMarketPrices()->exists()
+            || $region->aliases()->exists()
+            || $region->watchlists()->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Wilayah ini masih punya data terkait (harga, cuaca, WFP, alias, atau watchlist), jadi tidak bisa dihapus.']);
 
             return back();
         }

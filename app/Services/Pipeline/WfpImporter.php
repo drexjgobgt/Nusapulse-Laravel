@@ -8,6 +8,7 @@ use App\Models\MonthlyMarketPrice;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -24,6 +25,7 @@ class WfpImporter
             'triggered_by' => $by?->id, 'started_at' => now(),
         ]);
 
+        $path = null;
         try {
             $path = $file ?? $this->download();
             [$fetched, $stored, $latest] = $this->import($path);
@@ -31,12 +33,13 @@ class WfpImporter
                 'rows_fetched' => $fetched, 'rows_valid' => $stored, 'latest_date' => $latest,
                 'status' => $stored > 0 ? 'ok' : 'empty',
             ]);
-            if (! $file) {
-                @unlink($path);
-            }
         } catch (Throwable $e) {
             Log::error('WFP import failed', ['error' => $e->getMessage()]);
             $run->fill(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 500)]);
+        } finally {
+            if ($path !== null && ! $file) {
+                @unlink($path);
+            }
         }
 
         $run->finished_at = now();
@@ -47,11 +50,18 @@ class WfpImporter
 
     private function download(): string
     {
-        $path = storage_path('app/private/wfp_food_prices_idn.csv');
+        $path = storage_path('app/private/wfp_food_prices_idn_'.Str::uuid().'.csv');
         @mkdir(dirname($path), 0775, true);
-        $response = Http::timeout(120)->sink($path)->get(config('nusapulse.sources.wfp_csv'));
-        if (! $response->successful()) {
-            throw new RuntimeException("Unduhan WFP gagal (HTTP {$response->status()}).");
+
+        try {
+            $response = Http::timeout(120)->sink($path)->get(config('nusapulse.sources.wfp_csv'));
+            if (! $response->successful()) {
+                throw new RuntimeException("Unduhan WFP gagal (HTTP {$response->status()}).");
+            }
+        } catch (Throwable $e) {
+            @unlink($path);
+
+            throw $e;
         }
 
         return $path;
@@ -70,7 +80,7 @@ class WfpImporter
             throw new RuntimeException('Format CSV WFP tidak dikenali.');
         }
 
-        $resolver = new RegionResolver;
+        $resolver = new RegionResolver('WFP');
         $commodities = Commodity::whereNotNull('wfp_name')->pluck('id', 'wfp_name');
         $now = now();
         $buffer = [];
@@ -97,10 +107,14 @@ class WfpImporter
             if ($row['currency'] !== 'IDR' || ! is_numeric($row['price'])) {
                 continue;
             }
+            $commodityId = $commodities[$row['commodity']] ?? null;
+            if ($commodityId === null) {
+                continue;
+            }
 
             $buffer[] = [
                 'region_id' => $regionId,
-                'commodity_id' => $commodities[$row['commodity']] ?? null,
+                'commodity_id' => $commodityId,
                 'month' => $row['date'],
                 'province' => $row['admin1'] ?: null,
                 'admin2' => $row['admin2'] ?: null,

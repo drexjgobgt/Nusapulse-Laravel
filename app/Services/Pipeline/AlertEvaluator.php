@@ -14,14 +14,11 @@ class AlertEvaluator
         $sent = 0;
         Watchlist::with(['user', 'commodity', 'region'])->chunkById(200, function ($watches) use (&$sent) {
             foreach ($watches as $watch) {
-                $latestDate = PriceMetric::where('commodity_id', $watch->commodity_id)
-                    ->when($watch->region_id, fn ($q) => $q->where('region_id', $watch->region_id))
-                    ->max('observed_on');
+                $latestDate = $watch->latestMetricDate();
                 if (! $latestDate) {
                     continue;
                 }
-                $latestDate = substr((string) $latestDate, 0, 10);
-                if ($watch->last_notified_on?->toDateString() >= $latestDate) {
+                if ($watch->last_notified_on && $watch->last_notified_on->toDateString() >= $latestDate) {
                     continue;
                 }
 

@@ -14,8 +14,24 @@ class CommodityController extends Controller
 {
     public function index(): Response
     {
+        $commodities = Commodity::withCount([
+            'metrics',
+            'priceObservations as price_observations_count',
+            'monthlyMarketPrices as monthly_market_prices_count',
+            'watchlists',
+        ])
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get()
+            ->each(fn (Commodity $commodity) => $commodity->setAttribute('can_delete',
+                (int) $commodity->getAttribute('metrics_count') === 0
+                && (int) $commodity->getAttribute('price_observations_count') === 0
+                && (int) $commodity->getAttribute('monthly_market_prices_count') === 0
+                && (int) $commodity->getAttribute('watchlists_count') === 0
+            ));
+
         return Inertia::render('admin/commodities', [
-            'commodities' => Commodity::withCount('metrics')->orderBy('category')->orderBy('name')->get(),
+            'commodities' => $commodities,
         ]);
     }
 
@@ -35,8 +51,11 @@ class CommodityController extends Controller
 
     public function destroy(Commodity $commodity): RedirectResponse
     {
-        if ($commodity->metrics()->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Komoditas ini sudah punya data harga, jadi tidak bisa dihapus.']);
+        if ($commodity->metrics()->exists()
+            || $commodity->priceObservations()->exists()
+            || $commodity->monthlyMarketPrices()->exists()
+            || $commodity->watchlists()->exists()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Komoditas ini masih punya data terkait (harga, WFP, atau watchlist), jadi tidak bisa dihapus.']);
 
             return back();
         }

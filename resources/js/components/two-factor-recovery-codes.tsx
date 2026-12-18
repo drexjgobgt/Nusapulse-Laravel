@@ -60,7 +60,8 @@ export default function TwoFactorRecoveryCodes({
                     Kode pemulihan 2FA
                 </CardTitle>
                 <CardDescription>
-                    Kode pemulihan dipakai bila perangkat 2FA hilang. Simpan di pengelola kata sandi.
+                    Kode pemulihan dipakai bila perangkat 2FA hilang. Simpan di
+                    pengelola kata sandi.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -75,7 +76,8 @@ export default function TwoFactorRecoveryCodes({
                             className="size-4"
                             aria-hidden="true"
                         />
-                        {codesAreVisible ? 'Sembunyikan' : 'Lihat'} kode pemulihan
+                        {codesAreVisible ? 'Sembunyikan' : 'Lihat'} kode
+                        pemulihan
                     </Button>
 
                     {canRegenerateCodes && (
@@ -144,7 +146,8 @@ export default function TwoFactorRecoveryCodes({
 
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
-                                        Tiap kode hanya bisa dipakai sekali. Butuh lagi? Klik{' '}
+                                        Tiap kode hanya bisa dipakai sekali.
+                                        Butuh lagi? Klik{' '}
                                         <span className="font-bold">
                                             Buat ulang kode
                                         </span>{' '}

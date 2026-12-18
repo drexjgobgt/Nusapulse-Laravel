@@ -64,14 +64,27 @@ type Props = {
 };
 
 export default function Dashboard(props: Props) {
-    const { filters, commodities, regions, freshness, kpis, series, recent, sources } = props;
+    const {
+        filters,
+        commodities,
+        regions,
+        freshness,
+        kpis,
+        series,
+        recent,
+        sources,
+    } = props;
     const colors = useChartColors();
     const commodity = commodities.find((c) => c.id === filters.commodity);
     const region = regions.find((r) => r.id === filters.region);
     const last = series.at(-1);
 
     const apply = (patch: Partial<Props['filters']>) =>
-        router.get(dashboard.url(), { ...filters, ...patch }, { preserveScroll: true, preserveState: true });
+        router.get(
+            dashboard.url(),
+            { ...filters, ...patch },
+            { preserveScroll: true, preserveState: true },
+        );
 
     return (
         <>
@@ -93,25 +106,51 @@ export default function Dashboard(props: Props) {
                         href={anomalies.index()}
                         className="col-span-2 rounded-xl bg-primary p-5 text-primary-foreground hover:opacity-95 lg:col-span-1"
                     >
-                        <span className="text-sm opacity-80">Anomali 7 hari terakhir</span>
+                        <span className="text-sm opacity-80">
+                            Anomali 7 hari terakhir
+                        </span>
                         <strong className="mt-2 block text-4xl font-semibold tracking-tight">
                             {formatNumber(kpis.anomalies_week)}
                         </strong>
                         <span className="mt-3 block text-xs opacity-80">
-                            Naik ≥15% sepekan dan di luar rentang 30 hari. Lihat daftar
+                            Naik ≥15% sepekan dan di luar rentang 30 hari. Lihat
+                            daftar
                         </span>
                     </Link>
-                    <Kpi label="Seri naik ≥5% sepekan" value={formatNumber(kpis.rising)} note={`dari ${formatNumber(kpis.series)} seri pada tanggal terakhir`} />
-                    <Kpi label="Seri harga aktif" value={formatNumber(kpis.series)} note="komoditas × wilayah" />
+                    <Kpi
+                        label="Seri naik ≥5% sepekan"
+                        value={formatNumber(kpis.rising)}
+                        note={`dari ${formatNumber(kpis.series)} seri pada tanggal terakhir`}
+                    />
+                    <Kpi
+                        label="Seri harga aktif"
+                        value={formatNumber(kpis.series)}
+                        note="komoditas × wilayah"
+                    />
                     {kpis.quarantine !== null ? (
-                        <Link href={admin.quarantine.index()} className="rounded-xl border bg-card p-5 hover:bg-accent">
-                            <KpiBody label="Baris di karantina" value={formatNumber(kpis.quarantine)} note="menunggu ditinjau admin" />
+                        <Link
+                            href={admin.quarantine.index()}
+                            className="rounded-xl border bg-card p-5 hover:bg-accent"
+                        >
+                            <KpiBody
+                                label="Baris di karantina"
+                                value={formatNumber(kpis.quarantine)}
+                                note="menunggu ditinjau admin"
+                            />
                         </Link>
                     ) : (
                         <Kpi
                             label="Tanggal data terakhir"
-                            value={freshness.latest ? shortDate(freshness.latest) : '-'}
-                            note={freshness.latest ? formatDate(freshness.latest) : 'belum ada data'}
+                            value={
+                                freshness.latest
+                                    ? shortDate(freshness.latest)
+                                    : '-'
+                            }
+                            note={
+                                freshness.latest
+                                    ? formatDate(freshness.latest)
+                                    : 'belum ada data'
+                            }
                         />
                     )}
                 </div>
@@ -122,9 +161,12 @@ export default function Dashboard(props: Props) {
                     actions={
                         last && (
                             <div className="text-right">
-                                <div className="text-xl font-semibold">{formatRupiah(last.price)}</div>
+                                <div className="text-xl font-semibold">
+                                    {formatRupiah(last.price)}
+                                </div>
                                 <div className="text-xs text-muted-foreground">
-                                    {formatPct(last.wow)} sepekan, {formatDate(last.date)}
+                                    {formatPct(last.wow)} sepekan,{' '}
+                                    {formatDate(last.date)}
                                 </div>
                             </div>
                         )
@@ -137,23 +179,42 @@ export default function Dashboard(props: Props) {
                     >
                         <label className="grid gap-1.5 text-xs text-muted-foreground">
                             Komoditas
-                            <NativeSelect value={filters.commodity} onChange={(e) => apply({ commodity: Number(e.target.value) })}>
+                            <NativeSelect
+                                value={filters.commodity}
+                                onChange={(e) =>
+                                    apply({ commodity: Number(e.target.value) })
+                                }
+                            >
                                 {commodities.map((c) => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
                                 ))}
                             </NativeSelect>
                         </label>
                         <label className="grid gap-1.5 text-xs text-muted-foreground">
                             Wilayah
-                            <NativeSelect value={filters.region} onChange={(e) => apply({ region: Number(e.target.value) })}>
+                            <NativeSelect
+                                value={filters.region}
+                                onChange={(e) =>
+                                    apply({ region: Number(e.target.value) })
+                                }
+                            >
                                 {regions.map((r) => (
-                                    <option key={r.id} value={r.id}>{r.name}</option>
+                                    <option key={r.id} value={r.id}>
+                                        {r.name}
+                                    </option>
                                 ))}
                             </NativeSelect>
                         </label>
                         <label className="grid gap-1.5 text-xs text-muted-foreground">
                             Rentang
-                            <NativeSelect value={filters.days} onChange={(e) => apply({ days: Number(e.target.value) })}>
+                            <NativeSelect
+                                value={filters.days}
+                                onChange={(e) =>
+                                    apply({ days: Number(e.target.value) })
+                                }
+                            >
                                 <option value={30}>30 hari</option>
                                 <option value={60}>60 hari</option>
                                 <option value={90}>90 hari</option>
@@ -163,29 +224,91 @@ export default function Dashboard(props: Props) {
 
                     {series.length === 0 ? (
                         <EmptyState title="Belum ada harga untuk seri ini">
-                            Sumber belum mengirim harga untuk kombinasi komoditas dan wilayah ini.
+                            Sumber belum mengirim harga untuk kombinasi
+                            komoditas dan wilayah ini.
                         </EmptyState>
                     ) : (
                         <figure>
                             <div className="h-72 w-full">
                                 <ResponsiveContainer width="100%" height="100%">
-                                    <ComposedChart data={series} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>
-                                        <CartesianGrid stroke={colors.grid} vertical={false} />
-                                        <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fill: colors.text, fontSize: 11 }} stroke={colors.grid} minTickGap={24} />
-                                        <YAxis yAxisId="price" tickFormatter={(v: number) => `${Math.round(v / 1000)}rb`} tick={{ fill: colors.text, fontSize: 11 }} stroke={colors.grid} width={44} domain={['auto', 'auto']} />
-                                        <YAxis yAxisId="rain" orientation="right" hide domain={[0, 'dataMax']} />
+                                    <ComposedChart
+                                        data={series}
+                                        margin={{
+                                            top: 8,
+                                            right: 4,
+                                            bottom: 0,
+                                            left: 4,
+                                        }}
+                                    >
+                                        <CartesianGrid
+                                            stroke={colors.grid}
+                                            vertical={false}
+                                        />
+                                        <XAxis
+                                            dataKey="date"
+                                            tickFormatter={shortDate}
+                                            tick={{
+                                                fill: colors.text,
+                                                fontSize: 11,
+                                            }}
+                                            stroke={colors.grid}
+                                            minTickGap={24}
+                                        />
+                                        <YAxis
+                                            yAxisId="price"
+                                            tickFormatter={(v: number) =>
+                                                `${Math.round(v / 1000)}rb`
+                                            }
+                                            tick={{
+                                                fill: colors.text,
+                                                fontSize: 11,
+                                            }}
+                                            stroke={colors.grid}
+                                            width={44}
+                                            domain={['auto', 'auto']}
+                                        />
+                                        <YAxis
+                                            yAxisId="rain"
+                                            orientation="right"
+                                            hide
+                                            domain={[0, 'dataMax']}
+                                        />
                                         <Tooltip content={<ChartTooltip />} />
-                                        <Bar yAxisId="rain" dataKey="rain7" fill={colors.soft} isAnimationActive={false} />
-                                        <Line yAxisId="price" dataKey="mean30" stroke={colors.muted} strokeDasharray="4 4" dot={false} isAnimationActive={false} />
+                                        <Bar
+                                            yAxisId="rain"
+                                            dataKey="rain7"
+                                            fill={colors.soft}
+                                            isAnimationActive={false}
+                                        />
+                                        <Line
+                                            yAxisId="price"
+                                            dataKey="mean30"
+                                            stroke={colors.muted}
+                                            strokeDasharray="4 4"
+                                            dot={false}
+                                            isAnimationActive={false}
+                                        />
                                         <Line
                                             yAxisId="price"
                                             dataKey="price"
                                             stroke={colors.ink}
                                             strokeWidth={2}
                                             isAnimationActive={false}
-                                            dot={(p: { cx?: number; cy?: number; payload?: Point; index?: number }) =>
+                                            dot={(p: {
+                                                cx?: number;
+                                                cy?: number;
+                                                payload?: Point;
+                                                index?: number;
+                                            }) =>
                                                 p.payload?.anomaly ? (
-                                                    <circle key={p.index} cx={p.cx} cy={p.cy} r={5} fill={colors.alert} stroke={colors.ink} />
+                                                    <circle
+                                                        key={p.index}
+                                                        cx={p.cx}
+                                                        cy={p.cy}
+                                                        r={5}
+                                                        fill={colors.alert}
+                                                        stroke={colors.ink}
+                                                    />
                                                 ) : (
                                                     <g key={p.index} />
                                                 )
@@ -195,7 +318,9 @@ export default function Dashboard(props: Props) {
                                 </ResponsiveContainer>
                             </div>
                             <figcaption className="sr-only">
-                                Grafik harga {commodity?.name} di {region?.name}, {series.length} titik data. Harga terakhir {formatRupiah(last?.price)}.
+                                Grafik harga {commodity?.name} di {region?.name}
+                                , {series.length} titik data. Harga terakhir{' '}
+                                {formatRupiah(last?.price)}.
                             </figcaption>
                         </figure>
                     )}
@@ -205,24 +330,43 @@ export default function Dashboard(props: Props) {
                     <Panel
                         title="Anomali terbaru"
                         description="Penjelasan adalah dugaan, bukan sebab yang sudah terbukti."
-                        actions={<Link href={anomalies.index()} className="text-sm underline underline-offset-4">Semua anomali</Link>}
+                        actions={
+                            <Link
+                                href={anomalies.index()}
+                                className="text-sm underline underline-offset-4"
+                            >
+                                Semua anomali
+                            </Link>
+                        }
                     >
                         {recent.length === 0 ? (
-                            <EmptyState title="Tidak ada anomali">Belum ada harga yang melewati batas anomali.</EmptyState>
+                            <EmptyState title="Tidak ada anomali">
+                                Belum ada harga yang melewati batas anomali.
+                            </EmptyState>
                         ) : (
                             <ul className="divide-y">
                                 {recent.map((r) => (
                                     <li key={r.id}>
-                                        <Link href={anomalies.show(r.id)} className="flex items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-accent">
+                                        <Link
+                                            href={anomalies.show(r.id)}
+                                            className="flex items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-accent"
+                                        >
                                             <span className="min-w-0">
-                                                <span className="block truncate text-sm font-medium">{r.commodity}</span>
+                                                <span className="block truncate text-sm font-medium">
+                                                    {r.commodity}
+                                                </span>
                                                 <span className="block truncate text-xs text-muted-foreground">
-                                                    {r.region}, {formatDate(r.date)}
+                                                    {r.region},{' '}
+                                                    {formatDate(r.date)}
                                                 </span>
                                             </span>
                                             <span className="shrink-0 text-right">
-                                                <span className="block text-sm font-semibold">{formatPct(r.wow)}</span>
-                                                <span className="block text-xs text-muted-foreground">{formatRupiah(r.price)}</span>
+                                                <span className="block text-sm font-semibold">
+                                                    {formatPct(r.wow)}
+                                                </span>
+                                                <span className="block text-xs text-muted-foreground">
+                                                    {formatRupiah(r.price)}
+                                                </span>
                                             </span>
                                         </Link>
                                     </li>
@@ -234,18 +378,34 @@ export default function Dashboard(props: Props) {
                     <Panel
                         title="Kesehatan sumber"
                         description="Percobaan terakhir per sumber."
-                        actions={<Link href={sourcesRoute()} className="text-sm underline underline-offset-4">Detail</Link>}
+                        actions={
+                            <Link
+                                href={sourcesRoute()}
+                                className="text-sm underline underline-offset-4"
+                            >
+                                Detail
+                            </Link>
+                        }
                     >
                         {sources.length === 0 ? (
-                            <EmptyState title="Belum ada riwayat">Pipeline belum pernah dijalankan.</EmptyState>
+                            <EmptyState title="Belum ada riwayat">
+                                Pipeline belum pernah dijalankan.
+                            </EmptyState>
                         ) : (
                             <ul className="divide-y">
                                 {sources.map((s) => (
-                                    <li key={s.source} className="flex items-center justify-between gap-3 py-3">
+                                    <li
+                                        key={s.source}
+                                        className="flex items-center justify-between gap-3 py-3"
+                                    >
                                         <span className="min-w-0">
-                                            <span className="block text-sm font-medium">{s.source}</span>
+                                            <span className="block text-sm font-medium">
+                                                {s.source}
+                                            </span>
                                             <span className="block text-xs text-muted-foreground">
-                                                {formatNumber(s.rows_valid)} baris valid, {formatDateTime(s.finished_at)}
+                                                {formatNumber(s.rows_valid)}{' '}
+                                                baris valid,{' '}
+                                                {formatDateTime(s.finished_at)}
                                             </span>
                                         </span>
                                         <StatusPill status={s.status} />
@@ -260,7 +420,15 @@ export default function Dashboard(props: Props) {
     );
 }
 
-function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
+function Kpi({
+    label,
+    value,
+    note,
+}: {
+    label: string;
+    value: string;
+    note: string;
+}) {
     return (
         <div className="rounded-xl border bg-card p-5">
             <KpiBody label={label} value={value} note={note} />
@@ -268,17 +436,35 @@ function Kpi({ label, value, note }: { label: string; value: string; note: strin
     );
 }
 
-function KpiBody({ label, value, note }: { label: string; value: string; note: string }) {
+function KpiBody({
+    label,
+    value,
+    note,
+}: {
+    label: string;
+    value: string;
+    note: string;
+}) {
     return (
         <>
             <span className="text-sm text-muted-foreground">{label}</span>
-            <strong className="mt-2 block text-3xl font-semibold tracking-tight">{value}</strong>
-            <span className="mt-3 block text-xs text-muted-foreground">{note}</span>
+            <strong className="mt-2 block text-3xl font-semibold tracking-tight">
+                {value}
+            </strong>
+            <span className="mt-3 block text-xs text-muted-foreground">
+                {note}
+            </span>
         </>
     );
 }
 
-function ChartTooltip({ active, payload }: { active?: boolean; payload?: { payload: Point }[] }) {
+function ChartTooltip({
+    active,
+    payload,
+}: {
+    active?: boolean;
+    payload?: { payload: Point }[];
+}) {
     const point = payload?.[0]?.payload;
     if (!active || !point) {
         return null;
@@ -289,9 +475,14 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
             <div>Harga: {formatRupiah(point.price)}</div>
             <div>Rata-rata 30 hari: {formatRupiah(point.mean30)}</div>
             <div>Sepekan: {formatPct(point.wow)}</div>
-            <div>Hujan 7 hari: {point.rain7 === null ? '-' : `${formatNumber(point.rain7)} mm`}</div>
+            <div>
+                Hujan 7 hari:{' '}
+                {point.rain7 === null ? '-' : `${formatNumber(point.rain7)} mm`}
+            </div>
             {point.anomaly && <div className="mt-1 font-semibold">Anomali</div>}
-            <div className="mt-1 text-muted-foreground">Sumber: {point.source}</div>
+            <div className="mt-1 text-muted-foreground">
+                Sumber: {point.source}
+            </div>
         </div>
     );
 }

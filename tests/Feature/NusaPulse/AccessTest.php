@@ -8,6 +8,7 @@ use App\Models\Watchlist;
 use App\Notifications\PriceAlert;
 use App\Services\Pipeline\AlertEvaluator;
 use App\Services\Pipeline\MetricsBuilder;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Sanctum\Sanctum;
 
@@ -93,4 +94,16 @@ it('issues an API token and shows it once', function () {
     $this->actingAs($user)->post(route('api-tokens.store'), ['name' => 'laptop'])->assertRedirect();
 
     expect($user->tokens()->first()->abilities)->toBe(['read']);
+});
+
+it('seeds a verified admin and a local demo user', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $admin = User::where('email', config('nusapulse.seed.admin_email'))->firstOrFail();
+    $demo = User::where('email', 'pengguna@nusapulse.test')->firstOrFail();
+
+    expect($admin->isAdmin())->toBeTrue()
+        ->and($admin->email_verified_at)->not->toBeNull()
+        ->and($demo->email_verified_at)->not->toBeNull()
+        ->and($demo->isAdmin())->toBeFalse();
 });

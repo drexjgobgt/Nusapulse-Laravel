@@ -87,14 +87,18 @@ class AnomalyController extends Controller
 
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['tanggal', 'komoditas', 'wilayah', 'harga_idr', 'ubah_7hari_pct', 'z_score', 'kategori_dugaan', 'ringkasan', 'penjelas'], escape: '');
             PriceMetric::with(['commodity:id,name', 'region:id,name', 'event'])->filter($filters)
-                ->lazyById(500)
+                ->orderByDesc('observed_on')->orderByDesc('wow_pct')->orderBy('id')
+                ->lazy(500)
                 ->each(fn (PriceMetric $m) => fputcsv($out, [
                     $m->observed_on->toDateString(), $m->commodity->name, $m->region->name, $m->price_idr,
                     round((float) $m->wow_pct, 2), $m->z_score === null ? '' : round($m->z_score, 3),
-                    $m->event?->root_cause_category ?? '', $m->event?->summary ?? '', $m->event?->provider ?? '',
+                    $m->event->root_cause_category ?? '', $m->event->summary ?? '', $m->event->provider ?? '',
                 ], escape: ''));
             fclose($out);
         }, 'nusapulse-anomali-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

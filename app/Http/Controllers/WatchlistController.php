@@ -17,13 +17,13 @@ class WatchlistController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $latest = Lookups::latestDate();
 
         return Inertia::render('watchlist', [
             'commodities' => Lookups::commodities(),
             'regions' => Lookups::regions(),
             'watches' => $user->watchlists()->with(['commodity:id,name', 'region:id,name'])->latest()->get()
-                ->map(function (Watchlist $w) use ($latest) {
+                ->map(function (Watchlist $w) {
+                    $latest = $w->latestMetricDate();
                     $current = $latest ? PriceMetric::where('commodity_id', $w->commodity_id)
                         ->when($w->region_id, fn ($q) => $q->where('region_id', $w->region_id))
                         ->whereDate('observed_on', $latest)->get(['wow_pct']) : collect();

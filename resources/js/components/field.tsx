@@ -21,9 +21,19 @@ export function Field({
 
     return (
         <div className="grid gap-1.5">
-            <label htmlFor={id} className="text-sm font-medium">{label}</label>
-            <Input id={id} name={name} className="h-10" aria-invalid={error ? true : undefined} {...props} />
-            {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+            <label htmlFor={id} className="text-sm font-medium">
+                {label}
+            </label>
+            <Input
+                id={id}
+                name={name}
+                className="h-10"
+                aria-invalid={error ? true : undefined}
+                {...props}
+            />
+            {hint && (
+                <span className="text-xs text-muted-foreground">{hint}</span>
+            )}
             <InputError message={error} />
         </div>
     );

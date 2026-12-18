@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Models\WeatherObservation;
 use App\Services\Sources\Source;
 use App\Services\Sources\SourceRegistry;
+use Closure;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -27,37 +29,65 @@ class IngestPipeline
 
     /**
      * @param  list<string>  $keys
-     * @return array<string, mixed>
+     * @return array{runs: list<array<string, mixed>>, metric_rows: int, anomalies: int, explained: int, alerts_sent: int}
      */
     public function run(array $keys = SourceRegistry::DAILY, ?int $days = null, bool $useAi = true, ?User $by = null): array
     {
-        $days ??= config('nusapulse.history_days');
-        $runs = [];
-        foreach ($keys as $key) {
-            $runs[] = $this->ingest($this->sources->get($key), $days, $by);
-        }
+        return $this->withLock(function () use ($keys, $days, $useAi, $by) {
+            $days ??= config('nusapulse.history_days');
+            $runs = [];
+            foreach ($keys as $key) {
+                $runs[] = $this->ingest($this->sources->get($key), $days, $by);
+            }
 
-        // Fallback: when the official BI source produced nothing, try the mirror.
-        $bi = collect($runs)->firstWhere('source', 'BI_PIHPS');
-        if ($bi && $bi->rows_valid === 0 && ! in_array('PIHPS_MIRROR', $keys, true)) {
-            $runs[] = $this->ingest($this->sources->get('PIHPS_MIRROR'), $days, $by);
-        }
+            // Fallback: when the official BI source produced nothing, try the mirror.
+            $bi = collect($runs)->firstWhere('source', 'BI_PIHPS');
+            if ($bi && $bi->rows_valid === 0 && ! in_array('PIHPS_MIRROR', $keys, true)) {
+                $runs[] = $this->ingest($this->sources->get('PIHPS_MIRROR'), $days, $by);
+            }
 
-        return $this->finish($runs, $useAi);
+            return $this->complete($runs, $useAi);
+        });
     }
 
     /**
      * @param  list<IngestRun>  $runs
-     * @return array<string, mixed>
+     * @return array{runs: list<array<string, mixed>>, metric_rows: int, anomalies: int, explained: int, alerts_sent: int}
      */
     public function finish(array $runs, bool $useAi): array
+    {
+        return $this->withLock(fn () => $this->complete($runs, $useAi));
+    }
+
+    /**
+     * Hold the pipeline lock, run a write transaction, then rebuild and explain.
+     *
+     * @param  Closure(): void  $write
+     * @return array{runs: list<array<string, mixed>>, metric_rows: int, anomalies: int, explained: int, alerts_sent: int}
+     */
+    public function finishWith(Closure $write, bool $useAi): array
+    {
+        return $this->withLock(function () use ($write, $useAi) {
+            DB::transaction($write);
+
+            return $this->complete([], $useAi);
+        });
+    }
+
+    /**
+     * @param  list<IngestRun>  $runs
+     * @return array{runs: list<array<string, mixed>>, metric_rows: int, anomalies: int, explained: int, alerts_sent: int}
+     */
+    private function complete(array $runs, bool $useAi): array
     {
         $metricRows = $this->metrics->rebuild();
         $explained = $this->explainer->explainPending($useAi);
         $alerts = $this->alerts->evaluate();
 
         $summary = [
-            'runs' => collect($runs)->map->only(['source', 'status', 'rows_fetched', 'rows_valid', 'rows_quarantined'])->all(),
+            'runs' => array_values(collect($runs)->map(fn (IngestRun $run) => $run->only([
+                'source', 'status', 'rows_fetched', 'rows_valid', 'rows_quarantined',
+            ]))->all()),
             'metric_rows' => $metricRows,
             'anomalies' => PriceMetric::where('is_anomaly', true)->count(),
             'explained' => $explained,
@@ -66,6 +96,26 @@ class IngestPipeline
         Log::info('NusaPulse pipeline finished', $summary);
 
         return $summary;
+    }
+
+    private function withLock(Closure $callback): mixed
+    {
+        $lock = Cache::lock('nusapulse:pipeline', 1800);
+        if (! $lock->get()) {
+            throw new PipelineBusyException('Pipeline lain sedang berjalan. Coba lagi nanti.');
+        }
+
+        try {
+            return $callback();
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function payloadHash(array $payload): string
+    {
+        return md5((string) json_encode($payload));
     }
 
     public function ingest(Source $source, int $days, ?User $by = null): IngestRun
@@ -81,18 +131,29 @@ class IngestPipeline
         try {
             $regions = Region::with('province')->get();
             $raw = $source->fetch($regions, $days);
-            $gate = new QualityGate(new RegionResolver);
+            $gate = new QualityGate(new RegionResolver($source->key()));
             [$valid, $rejected] = $source->domain() === 'harga' ? $gate->prices($raw) : $gate->weather($raw);
 
             DB::transaction(function () use ($source, $valid, $rejected) {
                 $this->store($source, $valid);
+                $pending = QuarantinedRecord::where('status', QuarantinedRecord::PENDING)
+                    ->where('domain', $source->domain())
+                    ->where('source', $source->key())
+                    ->get(['payload'])
+                    ->mapWithKeys(fn (QuarantinedRecord $record) => [$this->payloadHash($record->payload) => true])
+                    ->all();
                 foreach ($rejected as $bad) {
+                    $hash = $this->payloadHash($bad['payload']);
+                    if (isset($pending[$hash])) {
+                        continue;
+                    }
                     QuarantinedRecord::create([
                         'domain' => $source->domain(),
                         'source' => $source->key(),
                         'payload' => $bad['payload'],
                         'rules' => $bad['rules'],
                     ]);
+                    $pending[$hash] = true;
                 }
             });
 

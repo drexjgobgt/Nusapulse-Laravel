@@ -23,6 +23,11 @@ return [
     'max_ai_calls' => (int) env('NUSAPULSE_MAX_AI_CALLS', 10),
     'stale_after_days' => 3,
 
+    'seed' => [
+        'admin_email' => env('NUSAPULSE_ADMIN_EMAIL', 'admin@nusapulse.test'),
+        'admin_password' => env('NUSAPULSE_ADMIN_PASSWORD', 'password'),
+    ],
+
     'sources' => [
         'bi_pihps' => 'https://www.bi.go.id/hargapangan/WebSite',
         'pihps_mirror' => 'https://harga-pangan.fly.dev',

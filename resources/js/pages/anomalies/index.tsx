@@ -45,7 +45,13 @@ export default function AnomalyIndex({
                     description="Harga ditandai bila naik minimal 15% dibanding sepekan sebelumnya dan skor z di atas 2,5 terhadap 30 hari sebelumnya. Penjelasan di bawah adalah dugaan."
                     actions={
                         <Button asChild variant="outline">
-                            <a href={anomaliesRoute.export.url() + filterQuery(filters)} download>
+                            <a
+                                href={
+                                    anomaliesRoute.export.url() +
+                                    filterQuery(filters)
+                                }
+                                download
+                            >
                                 <Download aria-hidden="true" />
                                 Unduh CSV
                             </a>
@@ -53,12 +59,18 @@ export default function AnomalyIndex({
                     }
                 />
                 <Panel>
-                    <MetricFilters action={anomaliesRoute.index.url()} filters={filters} commodities={commodities} regions={regions} />
+                    <MetricFilters
+                        action={anomaliesRoute.index.url()}
+                        filters={filters}
+                        commodities={commodities}
+                        regions={regions}
+                    />
                 </Panel>
 
                 {anomalies.data.length === 0 ? (
                     <EmptyState title="Tidak ada anomali untuk filter ini">
-                        Belum ada harga yang melewati kedua batas pada rentang ini.
+                        Belum ada harga yang melewati kedua batas pada rentang
+                        ini.
                     </EmptyState>
                 ) : (
                     <ul className="grid gap-3 lg:grid-cols-2">
@@ -70,19 +82,29 @@ export default function AnomalyIndex({
                                 >
                                     <span className="flex items-start justify-between gap-3">
                                         <span className="min-w-0">
-                                            <span className="block font-semibold">{a.commodity}</span>
+                                            <span className="block font-semibold">
+                                                {a.commodity}
+                                            </span>
                                             <span className="block text-sm text-muted-foreground">
                                                 {a.region}, {formatDate(a.date)}
                                             </span>
                                         </span>
                                         <span className="shrink-0 text-right">
-                                            <span className="block text-lg font-semibold">{formatPct(a.wow)}</span>
-                                            <span className="block text-xs text-muted-foreground">{formatRupiah(a.price)}</span>
+                                            <span className="block text-lg font-semibold">
+                                                {formatPct(a.wow)}
+                                            </span>
+                                            <span className="block text-xs text-muted-foreground">
+                                                {formatRupiah(a.price)}
+                                            </span>
                                         </span>
                                     </span>
-                                    <span className="mt-3 text-xs font-medium">{categoryLabel(a.category)}</span>
+                                    <span className="mt-3 text-xs font-medium">
+                                        {categoryLabel(a.category)}
+                                    </span>
                                     {a.summary && (
-                                        <span className="mt-1 line-clamp-3 text-sm text-muted-foreground">{a.summary}</span>
+                                        <span className="mt-1 line-clamp-3 text-sm text-muted-foreground">
+                                            {a.summary}
+                                        </span>
                                     )}
                                     <span className="mt-auto pt-3 text-xs text-muted-foreground">
                                         Penjelas: {providerLabel(a.provider)}

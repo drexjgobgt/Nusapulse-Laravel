@@ -13,7 +13,8 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
             {status === 'verification-link-sent' && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    Tautan verifikasi baru sudah dikirim ke email yang Anda daftarkan.
+                    Tautan verifikasi baru sudah dikirim ke email yang Anda
+                    daftarkan.
                 </div>
             )}
 
@@ -40,6 +41,5 @@ export default function VerifyEmail({ status }: { status?: string }) {
 
 VerifyEmail.layout = {
     title: 'Verifikasi email',
-    description:
-        'Buka tautan verifikasi yang baru kami kirim ke email Anda.',
+    description: 'Buka tautan verifikasi yang baru kami kirim ke email Anda.',
 };

@@ -16,6 +16,15 @@ class IngestRunController extends Controller
 {
     public function index(SourceRegistry $registry): Response
     {
+        IngestRun::where('status', 'running')
+            ->where('started_at', '<', now()->subMinutes(20))
+            ->update([
+                'status' => 'failed',
+                'error' => 'Proses berhenti tanpa hasil atau melewati batas waktu.',
+                'finished_at' => now(),
+                'updated_at' => now(),
+            ]);
+
         return Inertia::render('admin/runs', [
             'sources' => collect($registry->describe())->map(fn ($m, $k) => ['key' => $k, ...$m])->values(),
             'running' => IngestRun::where('status', 'running')->pluck('source'),
@@ -32,7 +41,7 @@ class IngestRunController extends Controller
                     'error' => $run->error,
                     'started_at' => $run->started_at->toIso8601String(),
                     'duration_ms' => $run->durationMs(),
-                    'trigger' => $run->trigger?->name ?? 'Jadwal / CLI',
+                    'trigger' => $run->trigger->name ?? 'Jadwal / CLI',
                 ]),
         ]);
     }

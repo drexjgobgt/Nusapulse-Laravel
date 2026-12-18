@@ -70,7 +70,8 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                 <DialogContent>
                     <DialogTitle>Hapus passkey</DialogTitle>
                     <DialogDescription>
-                        Hapus passkey "{passkey.name}"? Passkey ini tidak bisa dipakai lagi untuk masuk.
+                        Hapus passkey "{passkey.name}"? Passkey ini tidak bisa
+                        dipakai lagi untuk masuk.
                     </DialogDescription>
                     <DialogFooter className="gap-2">
                         <DialogClose asChild>

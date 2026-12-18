@@ -11,5 +11,9 @@ export function categoryLabel(category: string | null | undefined): string {
 }
 
 export function providerLabel(provider: string | null | undefined): string {
-    return provider === 'gemini' ? 'Gemini' : provider === 'rule-based' ? 'aturan bawaan' : '-';
+    return provider === 'gemini'
+        ? 'Gemini'
+        : provider === 'rule-based'
+          ? 'aturan bawaan'
+          : '-';
 }

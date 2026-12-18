@@ -102,7 +102,8 @@ export default function Profile({
                                         {status ===
                                             'verification-link-sent' && (
                                             <div className="mt-2 text-sm font-medium text-green-600">
-                                                Tautan verifikasi baru sudah dikirim ke email Anda.
+                                                Tautan verifikasi baru sudah
+                                                dikirim ke email Anda.
                                             </div>
                                         )}
                                     </div>

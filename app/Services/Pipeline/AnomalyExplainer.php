@@ -7,6 +7,7 @@ use App\Models\PriceMetric;
 use App\Services\Ai\GeminiClient;
 use App\Services\Sources\GoogleNewsSource;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -20,26 +21,47 @@ class AnomalyExplainer
 
     public function explainPending(bool $useAi): int
     {
+        $ai = $useAi && $this->gemini->available();
+        $budget = $ai ? max(0, (int) config('nusapulse.max_ai_calls')) : 0;
+
         $pending = PriceMetric::query()
             ->with(['region', 'commodity', 'event'])
             ->where('is_anomaly', true)
-            ->where(function ($q) use ($useAi) {
+            ->where(function ($q) {
                 $q->whereDoesntHave('event')
                     // Re-explain when the numbers changed after a later refresh.
                     ->orWhereHas('event', fn ($e) => $e->whereColumn('explained_wow_pct', '!=', 'price_metrics.wow_pct'));
-                if ($useAi) {
-                    $q->orWhereHas('event', fn ($e) => $e->where('provider', 'rule-based'));
-                }
             })
             ->latest('observed_on')
-            ->limit(config('nusapulse.max_ai_calls'))
             ->get();
 
+        $explained = 0;
         foreach ($pending as $metric) {
-            $this->explain($metric, $useAi);
+            $tryAi = $ai && $budget > 0;
+            if ($tryAi) {
+                $budget--;
+            }
+            $this->explain($metric, $tryAi);
+            $explained++;
         }
 
-        return $pending->count();
+        if ($ai && $budget > 0) {
+            $retries = PriceMetric::query()
+                ->with(['region', 'commodity', 'event'])
+                ->where('is_anomaly', true)
+                ->whereHas('event', fn ($e) => $e->where('provider', 'rule-based')
+                    ->whereColumn('explained_wow_pct', 'price_metrics.wow_pct'))
+                ->latest('observed_on')
+                ->limit($budget)
+                ->get();
+
+            foreach ($retries as $metric) {
+                $this->explain($metric, true);
+                $explained++;
+            }
+        }
+
+        return $explained;
     }
 
     public function explain(PriceMetric $metric, bool $useAi): AnomalyEvent
@@ -51,14 +73,19 @@ class AnomalyExplainer
         if ($useAi && $this->gemini->available()) {
             $news = $this->news->headlines($metric->commodity->name, $metric->region->name, $metric->observed_on);
             try {
-                $result = $this->gemini->json($this->prompt($metric, $news), $this->schema());
+                $candidate = $this->sanitize($this->gemini->json($this->prompt($metric, $news), $this->schema()));
+                if ($candidate['summary'] === '') {
+                    throw new RuntimeException('Gemini returned an empty summary.');
+                }
+                $result = $candidate;
                 $provider = 'gemini';
             } catch (Throwable $e) {
                 Log::warning("Gemini explanation fell back: {$e->getMessage()}");
+                $news = [];
             }
         }
 
-        $result = $this->sanitize($result ?? $this->fallback($metric));
+        $result ??= $this->sanitize($this->fallback($metric));
 
         return AnomalyEvent::updateOrCreate(
             ['price_metric_id' => $metric->id],

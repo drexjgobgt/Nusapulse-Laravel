@@ -47,11 +47,14 @@ class PriceController extends Controller
 
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
             fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel reads UTF-8.
             fputcsv($out, ['tanggal', 'komoditas', 'wilayah', 'harga_idr', 'satuan', 'ubah_harian_pct', 'ubah_7hari_pct', 'z_score', 'anomali', 'sumber'], escape: '');
             PriceMetric::with(['commodity:id,name,unit', 'region:id,name'])->filter($filters)
                 ->orderByDesc('observed_on')->orderBy('id')
-                ->lazyById(1000)
+                ->lazy(1000)
                 ->each(fn (PriceMetric $m) => fputcsv($out, [
                     $m->observed_on->toDateString(), $m->commodity->name, $m->region->name, $m->price_idr,
                     $m->commodity->unit, $m->dod_pct === null ? '' : round($m->dod_pct, 2),
