@@ -27,4 +27,39 @@ class WeatherObservation extends Model
     {
         return $this->belongsTo(Region::class);
     }
+
+    /**
+     * One rainfall value per region and date, history sources only.
+     * SEED rows are ignored once any live history exists.
+     *
+     * @return array<int, array<string, float>> [region_id][YYYY-MM-DD] => rainfall_mm
+     */
+    public static function dailyRainByRegion(): array
+    {
+        $priority = self::HISTORY_PRIORITY;
+        $hasLive = self::whereIn('source', ['OPEN_METEO', 'NASA_POWER'])->exists();
+        $rain = [];
+        $chosen = [];
+        self::query()
+            ->where('kind', '!=', 'FORECAST')
+            ->when($hasLive, fn ($q) => $q->where('source', '!=', 'SEED'))
+            ->whereNotNull('rainfall_mm')
+            ->select(['id', 'region_id', 'observed_on', 'rainfall_mm', 'source'])
+            ->chunkById(5000, function ($chunk) use (&$rain, &$chosen, $priority) {
+                foreach ($chunk as $row) {
+                    $date = $row->observed_on->toDateString();
+                    $rank = $priority[$row->source] ?? 0;
+                    if (($chosen[$row->region_id][$date] ?? -1) < $rank) {
+                        $chosen[$row->region_id][$date] = $rank;
+                        $rain[$row->region_id][$date] = (float) $row->rainfall_mm;
+                    }
+                }
+            });
+
+        foreach ($rain as &$byDate) {
+            ksort($byDate);
+        }
+
+        return $rain;
+    }
 }

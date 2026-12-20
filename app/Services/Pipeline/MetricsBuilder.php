@@ -20,7 +20,7 @@ class MetricsBuilder
     public function rebuild(): int
     {
         $prices = $this->preferredPrices();
-        $rain = $this->dailyRain();
+        $rain = WeatherObservation::dailyRainByRegion();
         $now = now();
 
         $rows = [];
@@ -88,32 +88,6 @@ class MetricsBuilder
             });
 
         return $series;
-    }
-
-    /** @return array<int, array<string, float>> rainfall by region and date, history sources only */
-    private function dailyRain(): array
-    {
-        $priority = WeatherObservation::HISTORY_PRIORITY;
-        $hasLive = WeatherObservation::whereIn('source', ['OPEN_METEO', 'NASA_POWER'])->exists();
-        $rain = [];
-        $chosen = [];
-        WeatherObservation::query()
-            ->where('kind', '!=', 'FORECAST')
-            ->when($hasLive, fn ($q) => $q->where('source', '!=', 'SEED'))
-            ->whereNotNull('rainfall_mm')
-            ->select(['id', 'region_id', 'observed_on', 'rainfall_mm', 'source'])
-            ->chunkById(5000, function ($chunk) use (&$rain, &$chosen, $priority) {
-                foreach ($chunk as $row) {
-                    $date = $row->observed_on->toDateString();
-                    $rank = $priority[$row->source] ?? 0;
-                    if (($chosen[$row->region_id][$date] ?? -1) < $rank) {
-                        $chosen[$row->region_id][$date] = $rank;
-                        $rain[$row->region_id][$date] = (float) $row->rainfall_mm;
-                    }
-                }
-            });
-
-        return $rain;
     }
 
     /**
