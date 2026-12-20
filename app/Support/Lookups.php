@@ -12,11 +12,11 @@ use Carbon\CarbonImmutable;
 /** Small shared queries for filter dropdowns and freshness labels. */
 class Lookups
 {
-    /** @return list<array{id: int, name: string, category: string}> */
+    /** @return list<array{id: int, name: string, category: string, unit: string}> */
     public static function commodities(): array
     {
-        return array_values(Commodity::orderBy('category')->orderBy('name')->get(['id', 'name', 'category'])
-            ->map(fn (Commodity $c) => ['id' => $c->id, 'name' => $c->name, 'category' => $c->category])->all());
+        return array_values(Commodity::orderBy('category')->orderBy('name')->get(['id', 'name', 'category', 'unit'])
+            ->map(fn (Commodity $c) => ['id' => $c->id, 'name' => $c->name, 'category' => $c->category, 'unit' => $c->unit])->all());
     }
 
     /** @return list<array{id: int, name: string}> */
