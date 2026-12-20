@@ -451,7 +451,7 @@ export default function Keranjang({
                                     title="Rincian bahan"
                                     description="Harga per satuan di wilayah terpilih. Kontribusi adalah selisih rupiah sepekan untuk jumlah yang dipilih."
                                 >
-                                    <div className="hidden overflow-x-auto md:block">
+                                    <div className="hidden overflow-x-auto lg:block">
                                         <table className="w-full text-sm">
                                             <thead>
                                                 <tr className="border-b text-left text-xs text-muted-foreground">
@@ -523,7 +523,7 @@ export default function Keranjang({
                                         </table>
                                     </div>
 
-                                    <ul className="flex flex-col gap-3 md:hidden">
+                                    <ul className="flex flex-col gap-3 lg:hidden">
                                         {basket.items.map((item) => (
                                             <li
                                                 key={item.commodity_id}

@@ -78,11 +78,9 @@ function ComponentRow({
                         {score === null ? 'Belum cukup data' : detail}
                     </div>
                 </div>
-                <div className="shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                    {score !== null && <span>{score}</span>}
-                    <span className={score !== null ? 'ml-1.5' : undefined}>
-                        bobot {weight}%
-                    </span>
+                <div className="flex shrink-0 flex-col items-end text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                    {score !== null && <span>skor {score}</span>}
+                    <span>bobot {weight}%</span>
                 </div>
             </div>
             {score !== null && (
@@ -315,19 +313,13 @@ export default function Signals({
                                                                         driver.commodity
                                                                     }
                                                                 </Link>
-                                                                <span className="flex shrink-0 items-center gap-2">
-                                                                    <Delta
-                                                                        value={
-                                                                            driver.wow
-                                                                        }
-                                                                        compact
-                                                                    />
-                                                                    {driver.anomaly && (
-                                                                        <span className="text-[11px] font-medium whitespace-nowrap text-up">
-                                                                            Anomali
-                                                                        </span>
-                                                                    )}
-                                                                </span>
+                                                                <Delta
+                                                                    value={
+                                                                        driver.wow
+                                                                    }
+                                                                    compact
+                                                                    className="shrink-0"
+                                                                />
                                                             </li>
                                                         ),
                                                     )}
