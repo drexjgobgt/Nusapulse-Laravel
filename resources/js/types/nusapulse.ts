@@ -1,4 +1,9 @@
-export type Option = { id: number; name: string; category?: string };
+export type Option = {
+    id: number;
+    name: string;
+    category?: string;
+    unit?: string;
+};
 
 export type Freshness = {
     latest: string | null;

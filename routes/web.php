@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AnomalyController;
 use App\Http\Controllers\AskController;
+use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PriceController;
@@ -20,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('harga/ekspor', [PriceController::class, 'export'])->middleware('throttle:10,1')->name('prices.export');
 
     Route::get('bandingkan', CompareController::class)->name('compare');
+    Route::get('keranjang', BasketController::class)->name('basket');
 
     Route::get('anomali', [AnomalyController::class, 'index'])->name('anomalies.index');
     Route::get('anomali/ekspor', [AnomalyController::class, 'export'])->middleware('throttle:10,1')->name('anomalies.export');

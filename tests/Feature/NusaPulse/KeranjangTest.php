@@ -3,6 +3,7 @@
 use App\Models\Commodity;
 use App\Models\PriceMetric;
 use App\Models\Region;
+use App\Models\User;
 use App\Services\Basket\BasketBuilder;
 
 it('computes basket totals and 7/30 day baselines from latest observations', function () {
@@ -109,4 +110,47 @@ it('ranks only complete regions and separates partial and missing ones', functio
     $names = array_values(array_filter($regions->keys()->all(), fn ($n) => in_array($n, ['Kota Surabaya', 'Kota Bandung', 'Kab. Jember'])));
     expect($names)->toBe(['Kota Surabaya', 'Kota Bandung', 'Kab. Jember'])
         ->and($regions->keys()->search('Kab. Jember'))->toBeLessThan($regions->keys()->search('Kota Medan'));
+});
+
+it('redirects guests from the basket page', function () {
+    $this->get(route('basket'))->assertRedirect(route('login'));
+});
+
+it('renders the basket page with the family preset by default', function () {
+    seedReference();
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    PriceMetric::create(['region_id' => $bandung->id, 'commodity_id' => $beras->id, 'observed_on' => '2026-12-17', 'price_idr' => 15000, 'source' => 'BI_PIHPS']);
+
+    $this->actingAs(User::factory()->create())->get(route('basket'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('keranjang')
+            ->where('filters.region', $bandung->id)
+            ->where('basket.totals.now', 150000));
+});
+
+it('treats an explicit empty quantity map as an empty basket, not the preset', function () {
+    seedReference();
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    PriceMetric::create(['region_id' => $bandung->id, 'commodity_id' => $beras->id, 'observed_on' => '2026-12-17', 'price_idr' => 15000, 'source' => 'BI_PIHPS']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('basket').'?'.http_build_query(['qty' => [$beras->id => 0]]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('basket.items', [])->where('basket.totals.now', 0));
+});
+
+it('handles a region with no price data and validates query input', function () {
+    seedReference();
+    $user = User::factory()->create();
+    $deli = Region::where('name', 'Kab. Deli Serdang')->first();
+
+    $this->actingAs($user)->get(route('basket', ['region' => $deli->id]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('basket.totals.now', 0)
+            ->where('basket.regions', fn ($regions) => collect($regions)->firstWhere('region_id', $deli->id)['total'] === null));
+
+    $this->actingAs($user)->get(route('basket', ['region' => 99999]))->assertSessionHasErrors('region');
+    $this->actingAs($user)->get(route('basket', ['qty' => [1 => -1]]))->assertSessionHasErrors('qty.1');
 });

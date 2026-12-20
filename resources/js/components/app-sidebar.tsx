@@ -8,6 +8,7 @@ import {
     MapPin,
     MessageSquareText,
     RefreshCw,
+    ShoppingBasket,
     Table2,
     Tags,
     TriangleAlert,
@@ -25,7 +26,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { ask, compare, dashboard, sources } from '@/routes';
+import { ask, basket, compare, dashboard, sources } from '@/routes';
 import admin from '@/routes/admin';
 import anomalies from '@/routes/anomalies';
 import prices from '@/routes/prices';
@@ -40,6 +41,7 @@ export function AppSidebar() {
         { title: 'Ringkasan', href: dashboard(), icon: LayoutDashboard },
         { title: 'Harga harian', href: prices.index(), icon: Table2 },
         { title: 'Bandingkan wilayah', href: compare(), icon: ArrowLeftRight },
+        { title: 'Keranjang pangan', href: basket(), icon: ShoppingBasket },
         { title: 'Anomali', href: anomalies.index(), icon: TriangleAlert },
         { title: 'Tanya data', href: ask(), icon: MessageSquareText },
         {
