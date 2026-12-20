@@ -22,18 +22,20 @@ export function Panel({
             )}
         >
             {(title || actions) && (
-                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                     <div className="min-w-0">
                         {title && (
-                            <h2 className="text-sm font-semibold">{title}</h2>
+                            <h2 className="text-[15px] leading-snug font-semibold tracking-[-0.01em]">
+                                {title}
+                            </h2>
                         )}
                         {description && (
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
                                 {description}
                             </p>
                         )}
                     </div>
-                    {actions}
+                    {actions && <div className="shrink-0">{actions}</div>}
                 </div>
             )}
             {children}

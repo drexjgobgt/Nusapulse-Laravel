@@ -1,8 +1,11 @@
 import { Link } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Paginated } from '@/types';
 
 const linkClass =
-    'inline-flex min-h-10 items-center rounded-md border bg-card px-3 text-sm hover:bg-accent';
+    'inline-flex min-h-10 items-center gap-1 rounded-lg border bg-card px-3 text-sm font-medium transition-colors hover:bg-accent';
+const disabledClass =
+    'inline-flex min-h-10 items-center gap-1 rounded-lg border px-3 text-sm text-muted-foreground/60';
 
 export function Pagination({ page }: { page: Paginated<unknown> }) {
     if (page.total === 0) {
@@ -12,9 +15,9 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
     return (
         <nav
             aria-label="Halaman"
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm text-muted-foreground"
         >
-            <span>
+            <span className="tabular-nums">
                 {page.from}–{page.to} dari {page.total.toLocaleString('id-ID')}
             </span>
             <div className="flex gap-2">
@@ -24,13 +27,12 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
                         preserveScroll
                         className={linkClass}
                     >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
                         Sebelumnya
                     </Link>
                 ) : (
-                    <span
-                        aria-disabled="true"
-                        className={`${linkClass} opacity-50`}
-                    >
+                    <span aria-disabled="true" className={disabledClass}>
+                        <ChevronLeft className="size-4" aria-hidden="true" />
                         Sebelumnya
                     </span>
                 )}
@@ -41,13 +43,12 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
                         className={linkClass}
                     >
                         Berikutnya
+                        <ChevronRight className="size-4" aria-hidden="true" />
                     </Link>
                 ) : (
-                    <span
-                        aria-disabled="true"
-                        className={`${linkClass} opacity-50`}
-                    >
+                    <span aria-disabled="true" className={disabledClass}>
                         Berikutnya
+                        <ChevronRight className="size-4" aria-hidden="true" />
                     </span>
                 )}
             </div>

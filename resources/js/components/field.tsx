@@ -27,7 +27,6 @@ export function Field({
             <Input
                 id={id}
                 name={name}
-                className="h-10"
                 aria-invalid={error ? true : undefined}
                 {...props}
             />

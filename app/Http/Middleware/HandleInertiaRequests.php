@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Lookups;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,6 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'isAdmin' => (bool) $request->user()?->isAdmin(),
             ],
             'unreadNotifications' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
+            'freshness' => fn () => Lookups::freshness(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Freshness } from '@/types/nusapulse';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth & { isAdmin: boolean };
             unreadNotifications: number;
+            freshness: Freshness;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

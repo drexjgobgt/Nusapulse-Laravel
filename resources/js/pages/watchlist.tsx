@@ -59,13 +59,13 @@ export default function Watchlist({
     return (
         <>
             <Head title="Watchlist" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6">
                 <PageHeader
                     title="Watchlist dan alert"
                     description="Pilih komoditas dan batas perubahan sepekan. Setiap pipeline selesai, alert dikirim sekali per tanggal data ke notifikasi dan email."
                 />
 
-                <div className="grid gap-6 xl:grid-cols-[2fr_3fr]">
+                <div className="grid gap-5 xl:grid-cols-[2fr_3fr] xl:gap-6">
                     <Panel title="Tambah pantauan">
                         <WatchForm
                             form={watchlistRoute.store.form()}
@@ -82,40 +82,51 @@ export default function Watchlist({
                     >
                         {watches.length === 0 ? (
                             <EmptyState title="Belum ada pantauan">
-                                Tambahkan komoditas di formulir sebelah untuk
-                                mulai menerima alert.
+                                Tambahkan komoditas di formulir untuk mulai
+                                menerima alert.
                             </EmptyState>
                         ) : (
                             <ul className="divide-y">
                                 {watches.map((w) => (
                                     <li
                                         key={w.id}
-                                        className="flex flex-wrap items-center justify-between gap-3 py-3"
+                                        className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
                                     >
                                         <div className="min-w-0">
-                                            <p className="font-medium">
-                                                {w.commodity}
-                                            </p>
-                                            <p className="text-sm text-muted-foreground">
-                                                {w.region ?? 'Semua wilayah'},{' '}
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="font-medium">
+                                                    {w.commodity}
+                                                </p>
+                                                {w.crossing_now > 0 && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-up-soft px-2 py-0.5 text-xs font-medium text-up">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="size-1.5 rounded-full bg-up"
+                                                        />
+                                                        {w.crossing_now} wilayah
+                                                        melewati batas
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="mt-1 text-sm text-muted-foreground">
+                                                {w.region ?? 'Semua wilayah'} ·{' '}
                                                 {DIRECTIONS[w.direction]} ≥
                                                 {w.threshold_pct.toLocaleString(
                                                     'id-ID',
                                                 )}
                                                 % sepekan
                                                 {w.notify_email
-                                                    ? ', dengan email'
+                                                    ? ' · email aktif'
                                                     : ''}
                                             </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {w.crossing_now > 0
-                                                    ? `${w.crossing_now} wilayah melewati batas pada data terakhir.`
-                                                    : 'Belum melewati batas pada data terakhir.'}{' '}
+                                            <p className="mt-0.5 text-[13px] text-muted-foreground">
+                                                {w.crossing_now === 0 &&
+                                                    'Belum melewati batas pada data terakhir. '}
                                                 Alert terakhir:{' '}
                                                 {formatDate(w.last_notified_on)}
                                             </p>
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex shrink-0 gap-2">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -175,31 +186,37 @@ export default function Watchlist({
                             {notes.map((n) => (
                                 <li
                                     key={n.id}
-                                    className="flex flex-wrap items-start justify-between gap-3 py-3"
+                                    className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
                                 >
-                                    <div className="min-w-0">
-                                        <p
-                                            className={
-                                                n.read
-                                                    ? 'text-sm'
-                                                    : 'text-sm font-semibold'
-                                            }
-                                        >
-                                            {!n.read && (
-                                                <span className="sr-only">
-                                                    Belum dibaca:{' '}
-                                                </span>
-                                            )}
-                                            {n.headline}
-                                        </p>
-                                        <ul className="mt-1 text-xs text-muted-foreground">
-                                            {n.lines.map((line) => (
-                                                <li key={line}>{line}</li>
-                                            ))}
-                                        </ul>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            {formatDateTime(n.created_at)}
-                                        </p>
+                                    <div className="flex min-w-0 items-start gap-2">
+                                        <span
+                                            aria-hidden="true"
+                                            className={`mt-2 size-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-olive'}`}
+                                        />
+                                        <div className="min-w-0">
+                                            <p
+                                                className={
+                                                    n.read
+                                                        ? 'text-sm leading-snug'
+                                                        : 'text-sm leading-snug font-semibold'
+                                                }
+                                            >
+                                                {!n.read && (
+                                                    <span className="sr-only">
+                                                        Belum dibaca:{' '}
+                                                    </span>
+                                                )}
+                                                {n.headline}
+                                            </p>
+                                            <ul className="mt-1.5 space-y-0.5 text-[13px] leading-relaxed text-muted-foreground">
+                                                {n.lines.map((line) => (
+                                                    <li key={line}>{line}</li>
+                                                ))}
+                                            </ul>
+                                            <p className="mt-1.5 text-xs text-muted-foreground">
+                                                {formatDateTime(n.created_at)}
+                                            </p>
+                                        </div>
                                     </div>
                                     {!n.read && (
                                         <Link
@@ -207,7 +224,7 @@ export default function Watchlist({
                                             method="post"
                                             as="button"
                                             preserveScroll
-                                            className="rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
+                                            className="inline-flex min-h-10 items-center rounded-lg border bg-card px-3 text-xs font-medium transition-colors hover:bg-accent"
                                         >
                                             Tandai dibaca
                                         </Link>
@@ -319,7 +336,7 @@ function WatchForm({
                         </NativeSelect>
                         <InputError message={errors.region_id} />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-1.5">
                             <label
                                 htmlFor={`${prefix}-direction`}
@@ -353,7 +370,6 @@ function WatchForm({
                                 step="0.5"
                                 defaultValue={initial?.threshold_pct ?? 10}
                                 required
-                                className="h-10"
                             />
                             <InputError message={errors.threshold_pct} />
                         </div>

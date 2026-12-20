@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import type { SelectHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -8,14 +9,17 @@ export function NativeSelect({
     ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
     return (
-        <select
-            className={cn(
-                'h-10 w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-xs disabled:cursor-not-allowed disabled:opacity-60',
-                className,
-            )}
-            {...props}
-        >
-            {children}
-        </select>
+        <div className={cn('relative w-full min-w-0', className)}>
+            <select
+                className="h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-card pr-9 pl-3 text-base text-foreground transition-colors hover:border-ring/60 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:text-sm"
+                {...props}
+            >
+                {children}
+            </select>
+            <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+        </div>
     );
 }

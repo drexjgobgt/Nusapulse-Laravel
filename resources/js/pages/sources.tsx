@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { ExternalLink } from 'lucide-react';
 import { FreshnessNotice } from '@/components/freshness-notice';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
@@ -57,14 +58,14 @@ export default function Sources({
     return (
         <>
             <Head title="Sumber data" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6">
                 <PageHeader
                     title="Sumber data dan metode"
                     description="Setiap percobaan penarikan dicatat, jadi respons kosong terlihat sebagai kosong, bukan sebagai data lama."
                 />
                 <FreshnessNotice freshness={freshness} />
 
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className="grid gap-4 lg:grid-cols-2 xl:gap-5">
                     {sources.map((s) => (
                         <Panel
                             key={s.key}
@@ -78,15 +79,15 @@ export default function Sources({
                                 )
                             }
                         >
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-sm leading-relaxed text-muted-foreground">
                                 {NOTES[s.key]?.note}
                             </p>
-                            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-lg bg-muted/50 p-3.5 text-sm">
                                 <div>
                                     <dt className="text-xs text-muted-foreground">
                                         Baris tersimpan
                                     </dt>
-                                    <dd className="font-medium">
+                                    <dd className="mt-0.5 font-medium tabular-nums">
                                         {formatNumber(s.stored_rows)}
                                     </dd>
                                 </div>
@@ -94,7 +95,7 @@ export default function Sources({
                                     <dt className="text-xs text-muted-foreground">
                                         Data terbaru
                                     </dt>
-                                    <dd className="font-medium">
+                                    <dd className="mt-0.5 font-medium">
                                         {formatDate(s.stored_latest)}
                                     </dd>
                                 </div>
@@ -102,7 +103,7 @@ export default function Sources({
                                     <dt className="text-xs text-muted-foreground">
                                         Percobaan terakhir
                                     </dt>
-                                    <dd className="font-medium">
+                                    <dd className="mt-0.5 font-medium">
                                         {formatDateTime(
                                             s.last_run?.finished_at,
                                         )}
@@ -112,7 +113,7 @@ export default function Sources({
                                     <dt className="text-xs text-muted-foreground">
                                         Terakhir berhasil
                                     </dt>
-                                    <dd className="font-medium">
+                                    <dd className="mt-0.5 font-medium">
                                         {formatDateTime(s.last_success)}
                                     </dd>
                                 </div>
@@ -120,7 +121,7 @@ export default function Sources({
                             {s.last_run?.error && (
                                 <p
                                     role="alert"
-                                    className="mt-3 rounded-md border p-2 text-xs"
+                                    className="mt-3 rounded-lg border border-up/30 bg-up-soft p-3 text-[13px] leading-relaxed text-up"
                                 >
                                     {s.last_run.error}
                                 </p>
@@ -130,13 +131,17 @@ export default function Sources({
                                     href={NOTES[s.key].url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mt-4 inline-block text-sm underline underline-offset-4"
+                                    className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-olive underline-offset-4 hover:underline"
                                 >
-                                    Situs sumber
+                                    Buka situs sumber
                                     <span className="sr-only">
                                         {' '}
                                         {s.label} (tab baru)
                                     </span>
+                                    <ExternalLink
+                                        className="size-3.5"
+                                        aria-hidden="true"
+                                    />
                                 </a>
                             )}
                         </Panel>
@@ -144,7 +149,7 @@ export default function Sources({
                 </div>
 
                 <Panel title="Cara anomali dihitung">
-                    <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+                    <ol className="max-w-3xl list-decimal space-y-3 pl-5 text-sm leading-relaxed marker:font-medium marker:text-muted-foreground">
                         <li>
                             Untuk setiap wilayah dan komoditas, dipakai satu
                             harga per hari. PIHPS BI didahulukan, lalu mirror,

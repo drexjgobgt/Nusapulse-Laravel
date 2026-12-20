@@ -1,4 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
     Bar,
     CartesianGrid,
@@ -9,6 +11,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { Delta } from '@/components/delta';
 import { EmptyState } from '@/components/empty-state';
 import { FreshnessNotice } from '@/components/freshness-notice';
 import { NativeSelect } from '@/components/native-select';
@@ -89,7 +92,7 @@ export default function Dashboard(props: Props) {
     return (
         <>
             <Head title="Ringkasan" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6">
                 <PageHeader
                     title="Ringkasan harga pangan"
                     description={
@@ -104,17 +107,23 @@ export default function Dashboard(props: Props) {
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     <Link
                         href={anomalies.index()}
-                        className="col-span-2 rounded-xl bg-primary p-5 text-primary-foreground hover:opacity-95 lg:col-span-1"
+                        className="group flex min-h-36 flex-col rounded-xl bg-primary p-4 text-primary-foreground transition-opacity hover:opacity-95 sm:p-5"
                     >
-                        <span className="text-sm opacity-80">
+                        <span className="text-[13px] leading-snug opacity-80">
                             Anomali 7 hari terakhir
                         </span>
-                        <strong className="mt-2 block text-4xl font-semibold tracking-tight">
+                        <strong className="mt-1.5 block text-3xl leading-none font-semibold tracking-tight sm:text-4xl">
                             {formatNumber(kpis.anomalies_week)}
                         </strong>
-                        <span className="mt-3 block text-xs opacity-80">
-                            Naik ≥15% sepekan dan di luar rentang 30 hari. Lihat
-                            daftar
+                        <span className="mt-auto flex flex-col gap-1 pt-4 text-xs leading-snug opacity-80">
+                            <span>Naik ≥15% sepekan dan di luar rentang 30 hari.</span>
+                            <span className="inline-flex items-center gap-1 font-medium underline decoration-1 underline-offset-2">
+                                Lihat daftar
+                                <ArrowRight
+                                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                                    aria-hidden="true"
+                                />
+                            </span>
                         </span>
                     </Link>
                     <Kpi
@@ -130,7 +139,7 @@ export default function Dashboard(props: Props) {
                     {kpis.quarantine !== null ? (
                         <Link
                             href={admin.quarantine.index()}
-                            className="rounded-xl border bg-card p-5 hover:bg-accent"
+                            className="flex min-h-36 flex-col rounded-xl border bg-card p-4 transition-colors hover:bg-accent sm:p-5"
                         >
                             <KpiBody
                                 label="Baris di karantina"
@@ -157,27 +166,26 @@ export default function Dashboard(props: Props) {
 
                 <Panel
                     title={`${commodity?.name ?? 'Komoditas'} di ${region?.name ?? 'wilayah'}`}
-                    description="Garis tebal: harga harian. Garis putus: rata-rata 30 hari sebelumnya. Batang: curah hujan 7 hari. Titik: anomali."
                     actions={
                         last && (
-                            <div className="text-right">
-                                <div className="text-xl font-semibold">
+                            <div className="text-left sm:text-right">
+                                <div className="text-xl font-semibold tracking-tight sm:text-2xl">
                                     {formatRupiah(last.price)}
                                 </div>
-                                <div className="text-xs text-muted-foreground">
-                                    {formatPct(last.wow)} sepekan,{' '}
-                                    {formatDate(last.date)}
+                                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
+                                    <Delta value={last.wow} compact />
+                                    <span>sepekan · {formatDate(last.date)}</span>
                                 </div>
                             </div>
                         )
                     }
                 >
                     <form
-                        className="mb-4 grid gap-3 sm:grid-cols-[2fr_2fr_1fr]"
+                        className="mb-4 grid grid-cols-2 gap-3 rounded-lg bg-muted/60 p-3 sm:grid-cols-[1.5fr_1.5fr_1fr]"
                         onSubmit={(e) => e.preventDefault()}
                         aria-label="Pilih seri grafik"
                     >
-                        <label className="grid gap-1.5 text-xs text-muted-foreground">
+                        <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                             Komoditas
                             <NativeSelect
                                 value={filters.commodity}
@@ -192,7 +200,7 @@ export default function Dashboard(props: Props) {
                                 ))}
                             </NativeSelect>
                         </label>
-                        <label className="grid gap-1.5 text-xs text-muted-foreground">
+                        <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
                             Wilayah
                             <NativeSelect
                                 value={filters.region}
@@ -207,7 +215,7 @@ export default function Dashboard(props: Props) {
                                 ))}
                             </NativeSelect>
                         </label>
-                        <label className="grid gap-1.5 text-xs text-muted-foreground">
+                        <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
                             Rentang
                             <NativeSelect
                                 value={filters.days}
@@ -229,15 +237,57 @@ export default function Dashboard(props: Props) {
                         </EmptyState>
                     ) : (
                         <figure>
-                            <div className="h-72 w-full">
+                            <div className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+                                <LegendItem>
+                                    <span
+                                        className="h-0.5 w-4 rounded-full"
+                                        style={{ background: colors.ink }}
+                                    />
+                                    Harga harian
+                                </LegendItem>
+                                <LegendItem>
+                                    <svg
+                                        width="18"
+                                        height="4"
+                                        viewBox="0 0 18 4"
+                                        aria-hidden="true"
+                                    >
+                                        <line
+                                            x1="0"
+                                            y1="2"
+                                            x2="18"
+                                            y2="2"
+                                            stroke={colors.muted}
+                                            strokeWidth="1.5"
+                                            strokeDasharray="4 3"
+                                        />
+                                    </svg>
+                                    Rata-rata 30 hari
+                                </LegendItem>
+                                <LegendItem>
+                                    <span
+                                        className="h-2.5 w-2 rounded-sm"
+                                        style={{ background: colors.soft }}
+                                    />
+                                    Hujan 7 hari
+                                </LegendItem>
+                                <LegendItem>
+                                    <span
+                                        className="size-2.5 rounded-full"
+                                        style={{ background: colors.alert }}
+                                    />
+                                    Anomali
+                                </LegendItem>
+                            </div>
+                            <div className="h-64 w-full sm:h-80">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <ComposedChart
                                         data={series}
                                         margin={{
                                             top: 8,
-                                            right: 4,
+                                            right: 2,
                                             bottom: 0,
-                                            left: 4,
+                                            left: 0,
                                         }}
                                     >
                                         <CartesianGrid
@@ -251,8 +301,9 @@ export default function Dashboard(props: Props) {
                                                 fill: colors.text,
                                                 fontSize: 11,
                                             }}
-                                            stroke={colors.grid}
-                                            minTickGap={24}
+                                            tickLine={false}
+                                            axisLine={false}
+                                            minTickGap={28}
                                         />
                                         <YAxis
                                             yAxisId="price"
@@ -263,7 +314,8 @@ export default function Dashboard(props: Props) {
                                                 fill: colors.text,
                                                 fontSize: 11,
                                             }}
-                                            stroke={colors.grid}
+                                            tickLine={false}
+                                            axisLine={false}
                                             width={44}
                                             domain={['auto', 'auto']}
                                         />
@@ -273,17 +325,25 @@ export default function Dashboard(props: Props) {
                                             hide
                                             domain={[0, 'dataMax']}
                                         />
-                                        <Tooltip content={<ChartTooltip />} />
+                                        <Tooltip
+                                            content={<ChartTooltip />}
+                                            cursor={{
+                                                stroke: colors.grid,
+                                                strokeWidth: 1,
+                                            }}
+                                        />
                                         <Bar
                                             yAxisId="rain"
                                             dataKey="rain7"
                                             fill={colors.soft}
+                                            fillOpacity={0.7}
                                             isAnimationActive={false}
                                         />
                                         <Line
                                             yAxisId="price"
                                             dataKey="mean30"
                                             stroke={colors.muted}
+                                            strokeWidth={1.5}
                                             strokeDasharray="4 4"
                                             dot={false}
                                             isAnimationActive={false}
@@ -292,7 +352,7 @@ export default function Dashboard(props: Props) {
                                             yAxisId="price"
                                             dataKey="price"
                                             stroke={colors.ink}
-                                            strokeWidth={2}
+                                            strokeWidth={2.25}
                                             isAnimationActive={false}
                                             dot={(p: {
                                                 cx?: number;
@@ -308,6 +368,7 @@ export default function Dashboard(props: Props) {
                                                         r={5}
                                                         fill={colors.alert}
                                                         stroke={colors.ink}
+                                                        strokeWidth={1.5}
                                                     />
                                                 ) : (
                                                     <g key={p.index} />
@@ -326,16 +387,17 @@ export default function Dashboard(props: Props) {
                     )}
                 </Panel>
 
-                <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+                <div className="grid gap-5 xl:grid-cols-[3fr_2fr] xl:gap-6">
                     <Panel
                         title="Anomali terbaru"
                         description="Penjelasan adalah dugaan, bukan sebab yang sudah terbukti."
                         actions={
                             <Link
                                 href={anomalies.index()}
-                                className="text-sm underline underline-offset-4"
+                                className="inline-flex h-8 items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                             >
                                 Semua anomali
+                                <ArrowRight className="size-3.5" aria-hidden="true" />
                             </Link>
                         }
                     >
@@ -344,27 +406,25 @@ export default function Dashboard(props: Props) {
                                 Belum ada harga yang melewati batas anomali.
                             </EmptyState>
                         ) : (
-                            <ul className="divide-y">
+                            <ul className="-mx-2 divide-y">
                                 {recent.map((r) => (
                                     <li key={r.id}>
                                         <Link
                                             href={anomalies.show(r.id)}
-                                            className="flex items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-accent"
+                                            className="flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-accent"
                                         >
                                             <span className="min-w-0">
                                                 <span className="block truncate text-sm font-medium">
                                                     {r.commodity}
                                                 </span>
-                                                <span className="block truncate text-xs text-muted-foreground">
-                                                    {r.region},{' '}
+                                                <span className="block truncate text-[13px] text-muted-foreground">
+                                                    {r.region} ·{' '}
                                                     {formatDate(r.date)}
                                                 </span>
                                             </span>
-                                            <span className="shrink-0 text-right">
-                                                <span className="block text-sm font-semibold">
-                                                    {formatPct(r.wow)}
-                                                </span>
-                                                <span className="block text-xs text-muted-foreground">
+                                            <span className="flex shrink-0 items-center gap-3">
+                                                <Delta value={r.wow} />
+                                                <span className="w-20 text-right text-sm font-medium whitespace-nowrap">
                                                     {formatRupiah(r.price)}
                                                 </span>
                                             </span>
@@ -381,9 +441,10 @@ export default function Dashboard(props: Props) {
                         actions={
                             <Link
                                 href={sourcesRoute()}
-                                className="text-sm underline underline-offset-4"
+                                className="inline-flex h-8 items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                             >
                                 Detail
+                                <ArrowRight className="size-3.5" aria-hidden="true" />
                             </Link>
                         }
                     >
@@ -392,19 +453,19 @@ export default function Dashboard(props: Props) {
                                 Pipeline belum pernah dijalankan.
                             </EmptyState>
                         ) : (
-                            <ul className="divide-y">
+                            <ul className="-mx-2 divide-y">
                                 {sources.map((s) => (
                                     <li
                                         key={s.source}
-                                        className="flex items-center justify-between gap-3 py-3"
+                                        className="flex items-center justify-between gap-3 px-2 py-3"
                                     >
                                         <span className="min-w-0">
                                             <span className="block text-sm font-medium">
                                                 {s.source}
                                             </span>
-                                            <span className="block text-xs text-muted-foreground">
+                                            <span className="block text-[13px] text-muted-foreground">
                                                 {formatNumber(s.rows_valid)}{' '}
-                                                baris valid,{' '}
+                                                baris valid ·{' '}
                                                 {formatDateTime(s.finished_at)}
                                             </span>
                                         </span>
@@ -430,7 +491,7 @@ function Kpi({
     note: string;
 }) {
     return (
-        <div className="rounded-xl border bg-card p-5">
+        <div className="flex flex-col rounded-xl border bg-card p-4 sm:p-5">
             <KpiBody label={label} value={value} note={note} />
         </div>
     );
@@ -447,14 +508,22 @@ function KpiBody({
 }) {
     return (
         <>
-            <span className="text-sm text-muted-foreground">{label}</span>
-            <strong className="mt-2 block text-3xl font-semibold tracking-tight">
+            <span className="text-[13px] leading-snug text-muted-foreground">
+                {label}
+            </span>
+            <strong className="mt-1.5 block text-3xl leading-none font-semibold tracking-tight sm:text-4xl">
                 {value}
             </strong>
-            <span className="mt-3 block text-xs text-muted-foreground">
+            <span className="mt-auto block pt-4 text-xs leading-snug text-muted-foreground">
                 {note}
             </span>
         </>
+    );
+}
+
+function LegendItem({ children }: { children: ReactNode }) {
+    return (
+        <span className="inline-flex items-center gap-1.5">{children}</span>
     );
 }
 
@@ -470,19 +539,43 @@ function ChartTooltip({
         return null;
     }
     return (
-        <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-sm">
-            <div className="font-medium">{formatDate(point.date)}</div>
-            <div>Harga: {formatRupiah(point.price)}</div>
-            <div>Rata-rata 30 hari: {formatRupiah(point.mean30)}</div>
-            <div>Sepekan: {formatPct(point.wow)}</div>
-            <div>
-                Hujan 7 hari:{' '}
-                {point.rain7 === null ? '-' : `${formatNumber(point.rain7)} mm`}
+        <div className="min-w-48 rounded-lg border bg-popover px-3 py-2.5 text-xs text-popover-foreground shadow-md">
+            <div className="mb-1.5 text-[13px] font-medium">
+                {formatDate(point.date)}
             </div>
-            {point.anomaly && <div className="mt-1 font-semibold">Anomali</div>}
-            <div className="mt-1 text-muted-foreground">
+            <dl className="space-y-1">
+                <TooltipRow label="Harga" value={formatRupiah(point.price)} />
+                <TooltipRow
+                    label="Rata-rata 30 hari"
+                    value={formatRupiah(point.mean30)}
+                />
+                <TooltipRow label="Sepekan" value={formatPct(point.wow)} />
+                <TooltipRow
+                    label="Hujan 7 hari"
+                    value={
+                        point.rain7 === null
+                            ? '-'
+                            : `${formatNumber(point.rain7)} mm`
+                    }
+                />
+            </dl>
+            {point.anomaly && (
+                <div className="mt-2 inline-flex rounded-full bg-up-soft px-2 py-0.5 font-semibold text-up">
+                    Anomali
+                </div>
+            )}
+            <div className="mt-2 text-muted-foreground">
                 Sumber: {point.source}
             </div>
+        </div>
+    );
+}
+
+function TooltipRow({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="font-medium tabular-nums">{value}</dd>
         </div>
     );
 }

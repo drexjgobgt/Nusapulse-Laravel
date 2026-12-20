@@ -73,24 +73,29 @@ export default function Ask({
     return (
         <>
             <Head title="Tanya data" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6">
                 <PageHeader
                     title="Tanya data"
                     description={
                         gemini
-                            ? 'Pertanyaan dibaca oleh Gemini menjadi pilihan terstruktur (jenis, komoditas, wilayah, rentang), lalu dicek ulang. Model tidak pernah menulis SQL.'
-                            : 'Pertanyaan dibaca dengan pencocok kata kunci lokal. Isi GEMINI_API_KEY di .env untuk pembacaan yang lebih luwes.'
+                            ? 'Pertanyaan diterjemahkan menjadi pilihan terstruktur (jenis, komoditas, wilayah, rentang), lalu dicek ulang. Model tidak pernah menulis SQL.'
+                            : 'Pertanyaan dicocokkan dengan kata kunci lokal. Isi GEMINI_API_KEY di .env untuk pembacaan yang lebih luwes.'
                     }
                 />
 
                 <Panel>
                     <form onSubmit={onSubmit} className="space-y-3">
-                        <label
-                            htmlFor="question"
-                            className="block text-sm font-medium"
-                        >
-                            Pertanyaan
-                        </label>
+                        <div className="flex items-baseline justify-between gap-3">
+                            <label
+                                htmlFor="question"
+                                className="text-sm font-medium"
+                            >
+                                Pertanyaan
+                            </label>
+                            <span className="text-xs text-muted-foreground tabular-nums">
+                                {text.length}/500
+                            </span>
+                        </div>
                         <textarea
                             id="question"
                             value={text}
@@ -101,38 +106,47 @@ export default function Ask({
                             aria-describedby={
                                 error ? 'question-error' : undefined
                             }
-                            className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+                            className="min-h-28 w-full resize-y rounded-lg border border-input bg-card px-3 py-2.5 text-base leading-relaxed transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:text-sm"
                             placeholder="Contoh: harga beras medium termurah hari ini"
                         />
                         {error && (
                             <p
                                 id="question-error"
+                                role="alert"
                                 className="text-sm text-destructive"
                             >
                                 {error}
                             </p>
                         )}
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                            <span className="text-xs text-muted-foreground">
-                                {text.length}/500
-                            </span>
-                            <Button type="submit" disabled={loading}>
+                        <div className="flex justify-end">
+                            <Button
+                                type="submit"
+                                disabled={loading}
+                                className="w-full sm:w-auto"
+                            >
                                 {loading && <Spinner />}
                                 {loading ? 'Mencari' : 'Tanyakan'}
                             </Button>
                         </div>
                     </form>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        {EXAMPLES.map((q) => (
-                            <button
-                                key={q}
-                                type="button"
-                                onClick={() => submit(q)}
-                                className="rounded-md border px-3 py-2 text-left text-xs hover:bg-accent"
-                            >
-                                {q}
-                            </button>
-                        ))}
+
+                    <div className="mt-5 border-t pt-4">
+                        <p className="text-xs font-medium text-muted-foreground">
+                            Contoh pertanyaan
+                        </p>
+                        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                            {EXAMPLES.map((q) => (
+                                <button
+                                    key={q}
+                                    type="button"
+                                    onClick={() => submit(q)}
+                                    disabled={loading}
+                                    className="w-full rounded-lg border border-input bg-card px-3 py-2 text-left text-[13px] leading-snug transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
+                                >
+                                    {q}
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 </Panel>
 
@@ -148,57 +162,59 @@ export default function Ask({
                                 "Makassar".
                             </EmptyState>
                         ) : (
-                            <div
-                                className="overflow-x-auto"
-                                tabIndex={0}
-                                role="region"
-                                aria-label="Tabel, bisa digeser ke samping"
-                            >
-                                <table className="w-full min-w-[640px] text-sm">
-                                    <caption className="sr-only">
-                                        {result.title}
-                                    </caption>
-                                    <thead>
-                                        <tr className="border-b text-left text-xs text-muted-foreground">
-                                            {result.columns.map((c) => (
-                                                <th
-                                                    key={c.key}
-                                                    scope="col"
-                                                    className="py-2 pr-3 font-normal"
-                                                >
-                                                    {c.label}
-                                                </th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {result.rows.map((row, i) => (
-                                            <tr
-                                                key={i}
-                                                className="border-b last:border-0"
-                                            >
+                            <>
+                                <div
+                                    className="overflow-x-auto rounded-lg border"
+                                    tabIndex={0}
+                                    role="region"
+                                    aria-label="Tabel hasil, bisa digeser ke samping"
+                                >
+                                    <table className="w-full min-w-[640px] text-sm">
+                                        <caption className="sr-only">
+                                            {result.title}
+                                        </caption>
+                                        <thead>
+                                            <tr className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
                                                 {result.columns.map((c) => (
-                                                    <td
+                                                    <th
                                                         key={c.key}
-                                                        className="py-2.5 pr-3 whitespace-nowrap"
+                                                        scope="col"
+                                                        className="px-3 py-2.5 font-medium"
                                                     >
-                                                        {cell(
-                                                            c.key,
-                                                            row[c.key],
-                                                        )}
-                                                    </td>
+                                                        {c.label}
+                                                    </th>
                                                 ))}
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {result.rows.map((row, i) => (
+                                                <tr
+                                                    key={i}
+                                                    className="border-b transition-colors last:border-0 hover:bg-accent/40"
+                                                >
+                                                    {result.columns.map((c) => (
+                                                        <td
+                                                            key={c.key}
+                                                            className="px-3 py-2.5 whitespace-nowrap"
+                                                        >
+                                                            {cell(
+                                                                c.key,
+                                                                row[c.key],
+                                                            )}
+                                                        </td>
+                                                    ))}
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                                 {result.rows.length === 200 && (
                                     <p className="mt-3 text-xs text-muted-foreground">
                                         Hanya 200 baris pertama yang
                                         ditampilkan.
                                     </p>
                                 )}
-                            </div>
+                            </>
                         )}
                     </Panel>
                 )}

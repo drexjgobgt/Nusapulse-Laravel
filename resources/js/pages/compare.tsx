@@ -9,6 +9,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import { Delta } from '@/components/delta';
 import { EmptyState } from '@/components/empty-state';
 import { NativeSelect } from '@/components/native-select';
 import { PageHeader } from '@/components/page-header';
@@ -16,6 +17,7 @@ import { Panel } from '@/components/panel';
 import { Input } from '@/components/ui/input';
 import { useChartColors } from '@/hooks/use-chart-colors';
 import { formatDate, formatPct, formatRupiah } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { compare } from '@/routes';
 import type { Option } from '@/types';
 
@@ -48,6 +50,16 @@ type Props = {
     }[];
 };
 
+const monthFmt = new Intl.DateTimeFormat('id-ID', {
+    month: 'short',
+    year: '2-digit',
+    timeZone: 'UTC',
+});
+
+function monthLabel(value: string): string {
+    return value ? monthFmt.format(new Date(`${value}-01T00:00:00Z`)) : '';
+}
+
 export default function Compare({
     filters,
     commodities,
@@ -68,7 +80,7 @@ export default function Compare({
     return (
         <>
             <Head title="Bandingkan wilayah" />
-            <div className="flex flex-col gap-6 p-4 sm:p-6">
+            <div className="flex w-full flex-col gap-5 p-4 sm:gap-6 sm:p-6">
                 <PageHeader
                     title="Bandingkan antarwilayah"
                     description="Satu komoditas pada satu tanggal di semua wilayah yang dipantau, ditambah tren bulanan jangka panjang dari WFP."
@@ -80,7 +92,7 @@ export default function Compare({
                         onSubmit={(e) => e.preventDefault()}
                         aria-label="Pilih komoditas dan tanggal"
                     >
-                        <label className="grid gap-1.5 text-xs text-muted-foreground">
+                        <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
                             Komoditas
                             <NativeSelect
                                 value={filters.commodity ?? ''}
@@ -95,11 +107,10 @@ export default function Compare({
                                 ))}
                             </NativeSelect>
                         </label>
-                        <label className="grid gap-1.5 text-xs text-muted-foreground">
+                        <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
                             Tanggal
                             <Input
                                 type="date"
-                                className="h-10 bg-card"
                                 value={filters.date ?? ''}
                                 onChange={(e) =>
                                     e.target.value &&
@@ -110,7 +121,7 @@ export default function Compare({
                     </form>
                 </Panel>
 
-                <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+                <div className="grid gap-5 xl:grid-cols-[3fr_2fr] xl:gap-6">
                     <Panel
                         title={`${commodity?.name ?? 'Komoditas'} pada ${formatDate(filters.date)}`}
                         description="Diurutkan dari yang termurah. Panjang batang sebanding dengan harga."
@@ -121,36 +132,45 @@ export default function Compare({
                                 libur. Coba tanggal hari kerja.
                             </EmptyState>
                         ) : (
-                            <ol className="space-y-3">
-                                {rows.map((r) => (
+                            <ol className="space-y-3.5">
+                                {rows.map((r, i) => (
                                     <li key={r.region}>
                                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                                            <span className="truncate">
-                                                {r.region}
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                <span className="truncate font-medium">
+                                                    {r.region}
+                                                </span>
+                                                {r.anomaly && (
+                                                    <span className="shrink-0 rounded-full bg-up-soft px-1.5 py-0.5 text-[11px] font-semibold text-up">
+                                                        Anomali
+                                                    </span>
+                                                )}
                                             </span>
-                                            <span className="shrink-0 font-medium">
-                                                {formatRupiah(r.price)}{' '}
-                                                <span className="text-xs font-normal text-muted-foreground">
-                                                    ({formatPct(r.wow)} sepekan)
+                                            <span className="flex shrink-0 items-center gap-2">
+                                                <Delta value={r.wow} />
+                                                <span className="font-semibold whitespace-nowrap">
+                                                    {formatRupiah(r.price)}
                                                 </span>
                                             </span>
                                         </div>
                                         <div
-                                            className="mt-1 h-2 rounded-sm bg-muted"
+                                            className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted"
                                             aria-hidden="true"
                                         >
                                             <div
-                                                className={`h-2 rounded-sm ${r.anomaly ? 'bg-destructive' : 'bg-primary'}`}
+                                                className={cn(
+                                                    'h-full rounded-full',
+                                                    r.anomaly
+                                                        ? 'bg-up'
+                                                        : i === 0
+                                                          ? 'bg-olive'
+                                                          : 'bg-primary/75',
+                                                )}
                                                 style={{
                                                     width: `${max ? (r.price / max) * 100 : 0}%`,
                                                 }}
                                             />
                                         </div>
-                                        {r.anomaly && (
-                                            <span className="text-xs font-medium">
-                                                Ditandai anomali
-                                            </span>
-                                        )}
                                     </li>
                                 ))}
                             </ol>
@@ -162,32 +182,34 @@ export default function Compare({
                         description="Seberapa jauh wilayah termahal dari yang termurah."
                     >
                         {stats ? (
-                            <dl className="grid grid-cols-2 gap-3">
-                                <div className="col-span-2 rounded-lg bg-primary p-4 text-primary-foreground">
-                                    <dt className="text-xs opacity-80">
+                            <dl className="flex flex-col gap-3">
+                                <div className="rounded-xl bg-primary p-5 text-primary-foreground">
+                                    <dt className="text-[13px] opacity-80">
                                         Termahal dibanding termurah
                                     </dt>
-                                    <dd className="mt-1 text-3xl font-semibold">
+                                    <dd className="mt-1 text-4xl font-semibold tracking-tight sm:text-5xl">
                                         {formatPct(stats.spread_pct, false)}
                                     </dd>
                                 </div>
-                                <div className="rounded-lg border p-3">
-                                    <dt className="text-xs text-muted-foreground">
-                                        Termurah
-                                    </dt>
-                                    <dd className="mt-1 font-semibold">
-                                        {formatRupiah(stats.min)}
-                                    </dd>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="rounded-lg border p-3.5">
+                                        <dt className="text-xs text-muted-foreground">
+                                            Termurah
+                                        </dt>
+                                        <dd className="mt-1 font-semibold">
+                                            {formatRupiah(stats.min)}
+                                        </dd>
+                                    </div>
+                                    <div className="rounded-lg border p-3.5">
+                                        <dt className="text-xs text-muted-foreground">
+                                            Termahal
+                                        </dt>
+                                        <dd className="mt-1 font-semibold">
+                                            {formatRupiah(stats.max)}
+                                        </dd>
+                                    </div>
                                 </div>
-                                <div className="rounded-lg border p-3">
-                                    <dt className="text-xs text-muted-foreground">
-                                        Termahal
-                                    </dt>
-                                    <dd className="mt-1 font-semibold">
-                                        {formatRupiah(stats.max)}
-                                    </dd>
-                                </div>
-                                <div className="col-span-2 rounded-lg border p-3">
+                                <div className="rounded-lg border p-3.5">
                                     <dt className="text-xs text-muted-foreground">
                                         Rata-rata antarwilayah
                                     </dt>
@@ -215,14 +237,14 @@ export default function Compare({
                     {monthly.length === 0 ? (
                         <EmptyState title="Belum ada data WFP">
                             Jalankan impor WFP dari halaman Pipeline, atau{' '}
-                            <code className="rounded bg-muted px-1">
+                            <code className="rounded bg-muted px-1 font-mono">
                                 php artisan nusapulse:import-wfp
                             </code>
                             .
                         </EmptyState>
                     ) : (
                         <figure>
-                            <div className="h-72">
+                            <div className="h-64 w-full sm:h-80">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <LineChart
                                         data={monthly}
@@ -230,7 +252,7 @@ export default function Compare({
                                             top: 8,
                                             right: 8,
                                             bottom: 0,
-                                            left: 4,
+                                            left: 0,
                                         }}
                                     >
                                         <CartesianGrid
@@ -239,12 +261,14 @@ export default function Compare({
                                         />
                                         <XAxis
                                             dataKey="month"
+                                            tickFormatter={monthLabel}
                                             tick={{
                                                 fill: colors.text,
                                                 fontSize: 11,
                                             }}
-                                            stroke={colors.grid}
-                                            minTickGap={32}
+                                            tickLine={false}
+                                            axisLine={false}
+                                            minTickGap={36}
                                         />
                                         <YAxis
                                             tickFormatter={(v: number) =>
@@ -254,7 +278,8 @@ export default function Compare({
                                                 fill: colors.text,
                                                 fontSize: 11,
                                             }}
-                                            stroke={colors.grid}
+                                            tickLine={false}
+                                            axisLine={false}
                                             width={44}
                                             domain={['auto', 'auto']}
                                         />
@@ -262,17 +287,23 @@ export default function Compare({
                                             formatter={(v: number) =>
                                                 formatRupiah(v)
                                             }
+                                            labelFormatter={(l: string) =>
+                                                monthLabel(l)
+                                            }
                                             contentStyle={{
                                                 background: 'var(--popover)',
                                                 border: '1px solid var(--border)',
+                                                borderRadius: 10,
                                                 color: 'var(--popover-foreground)',
                                                 fontSize: 12,
                                             }}
                                         />
                                         <Legend
+                                            iconType="plainline"
                                             wrapperStyle={{
                                                 fontSize: 12,
                                                 color: colors.text,
+                                                paddingTop: 8,
                                             }}
                                         />
                                         <Line
@@ -288,7 +319,7 @@ export default function Compare({
                                             dataKey="regions"
                                             name="Pasar di wilayah pantauan"
                                             stroke={colors.ink}
-                                            strokeWidth={2}
+                                            strokeWidth={2.25}
                                             dot={false}
                                             isAnimationActive={false}
                                             connectNulls

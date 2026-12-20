@@ -74,7 +74,7 @@ export default function Quarantine({
                             })}
                             aria-current={status === key ? 'page' : undefined}
                             className={cn(
-                                'inline-flex min-h-10 items-center rounded-md border px-3 text-sm',
+                                'inline-flex min-h-10 items-center rounded-lg border px-3 text-sm',
                                 status === key
                                     ? 'bg-primary text-primary-foreground'
                                     : 'bg-card hover:bg-accent',

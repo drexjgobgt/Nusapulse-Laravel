@@ -37,9 +37,9 @@ export function MetricFilters({
         <form
             onSubmit={submit}
             aria-label="Filter data"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1fr_1fr_auto]"
+            className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1fr_1fr_auto]"
         >
-            <label className="grid gap-1.5 text-xs text-muted-foreground">
+            <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                 Komoditas
                 <NativeSelect
                     name="commodity"
@@ -53,7 +53,7 @@ export function MetricFilters({
                     ))}
                 </NativeSelect>
             </label>
-            <label className="grid gap-1.5 text-xs text-muted-foreground">
+            <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                 Wilayah
                 <NativeSelect name="region" defaultValue={filters.region ?? ''}>
                     <option value="">Semua wilayah</option>
@@ -64,32 +64,30 @@ export function MetricFilters({
                     ))}
                 </NativeSelect>
             </label>
-            <label className="grid gap-1.5 text-xs text-muted-foreground">
+            <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                 Dari tanggal
                 <Input
                     type="date"
                     name="from"
                     defaultValue={filters.from ?? ''}
-                    className="h-10 bg-card"
                 />
             </label>
-            <label className="grid gap-1.5 text-xs text-muted-foreground">
+            <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                 Sampai tanggal
                 <Input
                     type="date"
                     name="to"
                     defaultValue={filters.to ?? ''}
-                    className="h-10 bg-card"
                 />
             </label>
-            <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
-                <Button type="submit" className="h-10 flex-1 lg:flex-none">
+            <div className="col-span-2 flex items-end gap-2 sm:col-span-2 lg:col-span-1">
+                <Button type="submit" className="flex-1 lg:flex-none">
                     Terapkan
                 </Button>
                 <Button
                     asChild
                     variant="outline"
-                    className="h-10 flex-1 lg:flex-none"
+                    className="flex-1 lg:flex-none"
                 >
                     <Link href={action}>Atur ulang</Link>
                 </Button>
