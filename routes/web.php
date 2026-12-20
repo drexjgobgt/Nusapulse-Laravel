@@ -7,6 +7,7 @@ use App\Http\Controllers\BasketController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PriceController;
+use App\Http\Controllers\SignalController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\WatchlistController;
 use App\Http\Controllers\WelcomeController;
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('bandingkan', CompareController::class)->name('compare');
     Route::get('keranjang', BasketController::class)->name('basket');
+    Route::get('sinyal-dini', SignalController::class)->name('signals');
 
     Route::get('anomali', [AnomalyController::class, 'index'])->name('anomalies.index');
     Route::get('anomali/ekspor', [AnomalyController::class, 'export'])->middleware('throttle:10,1')->name('anomalies.export');

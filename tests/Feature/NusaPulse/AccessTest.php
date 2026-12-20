@@ -21,7 +21,7 @@ beforeEach(function () {
 
 it('renders every console page for a signed-in user', function (string $route) {
     $this->actingAs(User::factory()->create())->get(route($route))->assertOk();
-})->with(['dashboard', 'prices.index', 'compare', 'basket', 'anomalies.index', 'ask', 'sources', 'watchlist.index', 'api-tokens.index']);
+})->with(['dashboard', 'prices.index', 'compare', 'basket', 'signals', 'anomalies.index', 'ask', 'sources', 'watchlist.index', 'api-tokens.index']);
 
 it('renders an anomaly detail page', function () {
     $metric = PriceMetric::where('is_anomaly', true)->first();

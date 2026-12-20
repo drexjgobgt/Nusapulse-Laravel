@@ -3,6 +3,7 @@
 use App\Models\Commodity;
 use App\Models\PriceMetric;
 use App\Models\Region;
+use App\Models\User;
 use App\Models\WeatherObservation;
 use App\Services\Signals\SignalBuilder;
 
@@ -91,4 +92,15 @@ it('uses each region latest price date and excludes missing rainfall', function 
         ->and($byName['Kota Bandung']['score'])->toBe(63)
         ->and($byName['Kota Bandung']['status'])->toBe('waspada')
         ->and($result['weather_through'])->toBeNull();
+});
+
+it('redirects guests and renders the signals page for a signed-in user', function () {
+    seedReference();
+    $this->get(route('signals'))->assertRedirect(route('login'));
+
+    $this->actingAs(User::factory()->create())->get(route('signals'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('signals')
+            ->has('signals', 9)
+            ->where('methodology.weights.price', 50));
 });
