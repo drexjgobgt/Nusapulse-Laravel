@@ -154,3 +154,17 @@ it('handles a region with no price data and validates query input', function () 
     $this->actingAs($user)->get(route('basket', ['region' => 99999]))->assertSessionHasErrors('region');
     $this->actingAs($user)->get(route('basket', ['qty' => [1 => -1]]))->assertSessionHasErrors('qty.1');
 });
+
+it('ignores unknown commodity keys in quantity input', function () {
+    seedReference();
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    PriceMetric::create(['region_id' => $bandung->id, 'commodity_id' => $beras->id, 'observed_on' => '2026-12-17', 'price_idr' => 15000, 'source' => 'BI_PIHPS']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('basket', ['region' => $bandung->id, 'qty' => [$beras->id => 2, 99999 => 'abc', 'x' => -5]]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('keranjang')
+            ->where('filters.qty', [(string) $beras->id => 2])
+            ->where('basket.totals.now', 30000));
+});

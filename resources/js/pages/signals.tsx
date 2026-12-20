@@ -115,6 +115,16 @@ export default function Signals({
     const weatherNote = weather_through
         ? ` hingga ${formatDate(weather_through)}`
         : '';
+    const dateSummary = [
+        latest_price_date
+            ? `Harga terbaru ${formatDate(latest_price_date)}`
+            : null,
+        weather_through
+            ? `Cuaca hingga ${formatDate(weather_through)}`
+            : null,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <>
@@ -149,8 +159,7 @@ export default function Signals({
                         ))}
                     </div>
                     <p className="mt-3 text-xs text-muted-foreground">
-                        Harga terbaru {formatDate(latest_price_date)} · Cuaca
-                        hingga {formatDate(weather_through)}
+                        {dateSummary || 'Belum ada data harga maupun cuaca.'}
                     </p>
                 </div>
 
@@ -287,7 +296,7 @@ export default function Signals({
                                                                 key={
                                                                     driver.metric_id
                                                                 }
-                                                                className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                                                                className="flex min-h-11 items-center justify-between gap-3 py-2 first:pt-0 last:pb-0 lg:min-h-0"
                                                             >
                                                                 <Link
                                                                     href={
@@ -394,9 +403,14 @@ export default function Signals({
                                         </span>
                                     </div>
                                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                                        Total curah hujan 7 hari berakhir{' '}
-                                        {formatDate(weather_through)}. Skor
-                                        penuh {formatNumber(methodology.rain_full_mm)}{' '}
+                                        Total curah hujan{' '}
+                                        {weather_through
+                                            ? `7 hari berakhir ${formatDate(weather_through)}`
+                                            : '7 hari terakhir'}
+                                        . Skor penuh{' '}
+                                        {formatNumber(
+                                            methodology.rain_full_mm,
+                                        )}{' '}
                                         mm.
                                     </p>
                                 </li>

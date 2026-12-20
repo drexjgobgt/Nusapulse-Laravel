@@ -14,6 +14,17 @@ class BasketController extends Controller
 {
     public function __invoke(Request $request, BasketBuilder $builder): Response
     {
+        $known = Commodity::pluck('id')->flip();
+        if (is_array($request->input('qty'))) {
+            $request->merge([
+                'qty' => array_filter(
+                    $request->input('qty'),
+                    fn ($value, $id) => is_numeric($id) && $known->has((int) $id),
+                    ARRAY_FILTER_USE_BOTH,
+                ),
+            ]);
+        }
+
         $validated = $request->validate([
             'region' => ['nullable', 'integer', 'exists:regions,id'],
             'qty' => ['nullable', 'array'],
@@ -22,10 +33,9 @@ class BasketController extends Controller
 
         $preset = $builder->presetQuantities();
         if ($request->query->has('qty')) {
-            $known = Commodity::pluck('id')->flip();
             $quantities = [];
             foreach ($validated['qty'] ?? [] as $id => $qty) {
-                if (is_numeric($id) && $known->has((int) $id) && is_numeric($qty) && (float) $qty > 0) {
+                if ($known->has((int) $id) && (float) $qty > 0) {
                     $quantities[(int) $id] = (float) $qty;
                 }
             }

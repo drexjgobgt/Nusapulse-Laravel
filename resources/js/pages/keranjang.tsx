@@ -76,7 +76,7 @@ type Props = {
     };
 };
 
-type Entry = { id: number; qty: number };
+type Entry = { id: number; qty: number; input: string };
 
 const qtyFmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 
@@ -84,6 +84,7 @@ function entriesFrom(qty: Record<string, number>): Entry[] {
     return Object.entries(qty).map(([id, value]) => ({
         id: Number(id),
         qty: Number(value),
+        input: String(Number(value)),
     }));
 }
 
@@ -167,7 +168,7 @@ export default function Keranjang({
         if (!commodityById.has(id) || items.some((entry) => entry.id === id)) {
             return;
         }
-        const next = [...items, { id, qty: 1 }];
+        const next = [...items, { id, qty: 1, input: '1' }];
         setItems(next);
         submit(next);
     };
@@ -186,10 +187,24 @@ export default function Keranjang({
         submit(next);
     };
 
-    const updateQty = (id: number, qty: number) => {
+    const updateQty = (id: number, raw: string) => {
+        const parsed = Number(raw.replace(',', '.'));
+        const qty = Number.isFinite(parsed)
+            ? Math.min(99, Math.max(0, parsed))
+            : 0;
         setItems(
             items.map((entry) =>
-                entry.id === id ? { ...entry, qty } : entry,
+                entry.id === id ? { ...entry, qty, input: raw } : entry,
+            ),
+        );
+    };
+
+    const normalizeQty = (id: number) => {
+        setItems(
+            items.map((entry) =>
+                entry.id === id
+                    ? { ...entry, input: String(entry.qty) }
+                    : entry,
             ),
         );
     };
@@ -205,21 +220,20 @@ export default function Keranjang({
     const selectedRegionKnown = regions.some((r) => r.id === regionId);
     const presentIds = new Set(items.map((entry) => entry.id));
 
-    const contributors = basket.items
-        .filter(
-            (item) =>
-                item.contribution7 !== null && item.contribution7 !== 0,
-        )
-        .map((item) => ({ ...item, contribution: item.contribution7 ?? 0 }))
+    const contributorRows = basket.items
+        .filter((item) => item.contribution7 !== null)
+        .map((item) => ({ ...item, contribution: item.contribution7 ?? 0 }));
+    const totalAbs = contributorRows.reduce(
+        (sum, item) => sum + Math.abs(item.contribution),
+        0,
+    );
+    const contributors = contributorRows
+        .filter((item) => item.contribution !== 0)
         .sort(
             (a, b) =>
                 Math.abs(b.contribution) - Math.abs(a.contribution),
         )
         .slice(0, 5);
-    const totalAbs = contributors.reduce(
-        (sum, item) => sum + Math.abs(item.contribution),
-        0,
-    );
 
     const completeRegions = basket.regions.filter((r) => r.complete);
     const partialRegions = basket.regions.filter(
@@ -238,7 +252,7 @@ export default function Keranjang({
             onClick={() => changeRegion(row.region_id)}
             aria-pressed={row.region_id === regionId}
             className={cn(
-                'rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'inline-flex min-h-11 items-center rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0',
                 row.region_id === regionId && 'bg-muted/60',
             )}
         >
@@ -268,7 +282,7 @@ export default function Keranjang({
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        className="mt-4"
+                                        className="mt-4 h-11 lg:h-10"
                                         onClick={applyPreset}
                                     >
                                         Pakai preset keluarga
@@ -597,12 +611,17 @@ export default function Keranjang({
                                     title="Penyumbang perubahan"
                                     description="Bahan dengan kontribusi terbesar terhadap selisih total sepekan."
                                 >
-                                    {contributors.length === 0 ? (
+                                    {contributorRows.length === 0 ? (
                                         <EmptyState title="Belum ada pembanding sepekan">
                                             Belum ada bahan di keranjang ini
                                             yang punya harga pembanding 7
                                             hari.
                                         </EmptyState>
+                                    ) : contributors.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            Tidak ada perubahan harga sepekan
+                                            pada bahan di keranjang ini.
+                                        </p>
                                     ) : (
                                         <ol className="divide-y">
                                             {contributors.map((item) => (
@@ -729,22 +748,17 @@ export default function Keranjang({
                                                         step={0.25}
                                                         inputMode="decimal"
                                                         aria-label={`Jumlah ${commodity.name}`}
-                                                        value={entry.qty}
+                                                        value={entry.input}
                                                         onChange={(e) =>
                                                             updateQty(
                                                                 entry.id,
-                                                                Math.min(
-                                                                    99,
-                                                                    Math.max(
-                                                                        0,
-                                                                        Number(
-                                                                            e
-                                                                                .target
-                                                                                .value,
-                                                                        ) ||
-                                                                            0,
-                                                                    ),
-                                                                ),
+                                                                e.target
+                                                                    .value,
+                                                            )
+                                                        }
+                                                        onBlur={() =>
+                                                            normalizeQty(
+                                                                entry.id,
                                                             )
                                                         }
                                                         className="w-20 shrink-0 text-right tabular-nums sm:w-24"
@@ -813,14 +827,14 @@ export default function Keranjang({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    className="flex-1"
+                                    className="h-11 flex-1 lg:h-10"
                                     onClick={applyPreset}
                                 >
                                     Pakai preset keluarga
                                 </Button>
                                 <Button
                                     type="submit"
-                                    className="flex-1"
+                                    className="h-11 flex-1 lg:h-10"
                                     disabled={!hasLocalItems}
                                 >
                                     Hitung keranjang
