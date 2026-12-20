@@ -98,7 +98,68 @@ class BasketBuilder
                 'month' => $this->comparison($items, 'price30'),
             ],
             'series' => $this->basketSeries($items, $series[$region->id] ?? [], $latest),
+            'regions' => $this->regionComparison($active, $commodities->all(), $series),
         ];
+    }
+
+    /**
+     * @param  array<int, float>  $active
+     * @param  array<int, Commodity>  $commodities
+     * @param  array<int, array<int, list<array{date: string, price: float}>>>  $series
+     * @return list<array{region_id: int, name: string, total: ?int, items_available: int, items_total: int, complete: bool}>
+     */
+    private function regionComparison(array $active, array $commodities, array $series): array
+    {
+        $basket = [];
+        foreach ($commodities as $id => $commodity) {
+            $basket[$id] = $active[$id];
+        }
+        $totalItems = count($basket);
+
+        $rows = Region::orderBy('name')->get(['id', 'name'])->map(function (Region $region) use ($basket, $totalItems, $series) {
+            $subtotal = 0.0;
+            $available = 0;
+            foreach ($basket as $id => $qty) {
+                $history = $series[$region->id][$id] ?? [];
+                if ($history === []) {
+                    continue;
+                }
+                $subtotal += $qty * end($history)['price'];
+                $available++;
+            }
+
+            return [
+                'region_id' => $region->id,
+                'name' => $region->name,
+                'total' => $available > 0 ? (int) round($subtotal) : null,
+                'items_available' => $available,
+                'items_total' => $totalItems,
+                'complete' => $totalItems > 0 && $available === $totalItems,
+            ];
+        })->all();
+
+        usort($rows, function (array $a, array $b): int {
+            $ga = $a['complete'] ? 0 : ($a['total'] !== null ? 1 : 2);
+            $gb = $b['complete'] ? 0 : ($b['total'] !== null ? 1 : 2);
+            if ($ga !== $gb) {
+                return $ga <=> $gb;
+            }
+            if ($ga === 0 && $a['total'] !== $b['total']) {
+                return $a['total'] <=> $b['total'];
+            }
+            if ($ga === 1) {
+                if ($a['items_available'] !== $b['items_available']) {
+                    return $b['items_available'] <=> $a['items_available'];
+                }
+                if ($a['total'] !== $b['total']) {
+                    return $a['total'] <=> $b['total'];
+                }
+            }
+
+            return strcmp($a['name'], $b['name']);
+        });
+
+        return $rows;
     }
 
     /**

@@ -82,3 +82,31 @@ it('leaves series dates null before every basket item has a price', function () 
         ->and(collect($series)->firstWhere('date', '2026-12-15')['total'])->toBeNull()
         ->and(collect($series)->firstWhere('date', '2026-12-16')['total'])->toBe(57000);
 });
+
+it('ranks only complete regions and separates partial and missing ones', function () {
+    seedReference();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    $telur = Commodity::where('name', 'Telur Ayam Ras Segar')->first();
+    $data = [
+        'Kota Bandung' => [[$beras, 15000], [$telur, 31000]],
+        'Kota Surabaya' => [[$beras, 14000], [$telur, 30000]],
+        'Kab. Jember' => [[$beras, 14500]],
+    ];
+    foreach ($data as $regionName => $prices) {
+        $region = Region::where('name', $regionName)->first();
+        foreach ($prices as [$commodity, $price]) {
+            PriceMetric::create(['region_id' => $region->id, 'commodity_id' => $commodity->id, 'observed_on' => '2026-12-17', 'price_idr' => $price, 'source' => 'BI_PIHPS']);
+        }
+    }
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $regions = collect(app(BasketBuilder::class)->build($bandung, [$beras->id => 2, $telur->id => 1])['regions'])->keyBy('name');
+
+    expect($regions['Kota Surabaya'])->toMatchArray(['total' => 58000, 'items_available' => 2, 'items_total' => 2, 'complete' => true])
+        ->and($regions['Kota Bandung'])->toMatchArray(['total' => 61000, 'complete' => true])
+        ->and($regions['Kab. Jember'])->toMatchArray(['total' => 29000, 'items_available' => 1, 'items_total' => 2, 'complete' => false])
+        ->and($regions['Kota Medan'])->toMatchArray(['total' => null, 'items_available' => 0, 'complete' => false]);
+
+    $names = array_values(array_filter($regions->keys()->all(), fn ($n) => in_array($n, ['Kota Surabaya', 'Kota Bandung', 'Kab. Jember'])));
+    expect($names)->toBe(['Kota Surabaya', 'Kota Bandung', 'Kab. Jember'])
+        ->and($regions->keys()->search('Kab. Jember'))->toBeLessThan($regions->keys()->search('Kota Medan'));
+});
