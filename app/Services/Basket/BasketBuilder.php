@@ -97,7 +97,51 @@ class BasketBuilder
                 'week' => $this->comparison($items, 'price7'),
                 'month' => $this->comparison($items, 'price30'),
             ],
+            'series' => $this->basketSeries($items, $series[$region->id] ?? [], $latest),
         ];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @param  array<int, list<array{date: string, price: float}>>  $regionSeries
+     * @return list<array{date: string, total: ?int}>
+     */
+    private function basketSeries(array $items, array $regionSeries, ?string $latest): array
+    {
+        if ($items === [] || $latest === null) {
+            return [];
+        }
+
+        $end = CarbonImmutable::parse($latest, 'UTC');
+        $pointers = [];
+        foreach ($items as $item) {
+            $pointers[$item['commodity_id']] = -1;
+        }
+
+        $out = [];
+        for ($day = $end->subDays(29); $day <= $end; $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $total = 0.0;
+            $complete = true;
+            foreach ($items as $item) {
+                $id = $item['commodity_id'];
+                $history = $regionSeries[$id] ?? [];
+                $p = $pointers[$id];
+                while (isset($history[$p + 1]) && $history[$p + 1]['date'] <= $date) {
+                    $p++;
+                }
+                $pointers[$id] = $p;
+                if ($p < 0) {
+                    $complete = false;
+
+                    continue;
+                }
+                $total += $item['qty'] * $history[$p]['price'];
+            }
+            $out[] = ['date' => $date, 'total' => $complete ? (int) round($total) : null];
+        }
+
+        return $out;
     }
 
     /**

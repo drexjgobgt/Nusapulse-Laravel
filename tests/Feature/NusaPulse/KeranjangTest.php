@@ -54,3 +54,31 @@ it('resolves the family preset by commodity name', function () {
         ->and((float) $preset[$id])->toBe(10.0)
         ->and((float) $preset[Commodity::where('name', 'Cabai Rawit Merah')->value('id')])->toBe(0.25);
 });
+
+it('carries prices forward into a 30 day series when every item is known', function () {
+    seedReference();
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    $telur = Commodity::where('name', 'Telur Ayam Ras Segar')->first();
+    foreach ([[$beras, '2026-11-17', 13500], [$telur, '2026-11-17', 29000], [$beras, '2026-12-17', 15000], [$telur, '2026-12-17', 31000]] as [$c, $d, $p]) {
+        PriceMetric::create(['region_id' => $bandung->id, 'commodity_id' => $c->id, 'observed_on' => $d, 'price_idr' => $p, 'source' => 'BI_PIHPS']);
+    }
+    $series = app(BasketBuilder::class)->build($bandung, [$beras->id => 2, $telur->id => 1])['series'];
+    expect($series)->toHaveCount(30)
+        ->and($series[0])->toBe(['date' => '2026-11-18', 'total' => 56000])
+        ->and($series[29])->toBe(['date' => '2026-12-17', 'total' => 61000]);
+});
+
+it('leaves series dates null before every basket item has a price', function () {
+    seedReference();
+    $bandung = Region::where('name', 'Kota Bandung')->first();
+    $beras = Commodity::where('name', 'Beras Kualitas Medium I')->first();
+    $telur = Commodity::where('name', 'Telur Ayam Ras Segar')->first();
+    foreach ([[$beras, '2026-11-17', 13500], [$telur, '2026-12-16', 30000], [$beras, '2026-12-17', 15000]] as [$c, $d, $p]) {
+        PriceMetric::create(['region_id' => $bandung->id, 'commodity_id' => $c->id, 'observed_on' => $d, 'price_idr' => $p, 'source' => 'BI_PIHPS']);
+    }
+    $series = app(BasketBuilder::class)->build($bandung, [$beras->id => 2, $telur->id => 1])['series'];
+    expect($series[0])->toBe(['date' => '2026-11-18', 'total' => null])
+        ->and(collect($series)->firstWhere('date', '2026-12-15')['total'])->toBeNull()
+        ->and(collect($series)->firstWhere('date', '2026-12-16')['total'])->toBe(57000);
+});
