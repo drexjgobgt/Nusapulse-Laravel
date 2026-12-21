@@ -73,6 +73,7 @@ export function AppSidebar() {
                                 href={dashboard()}
                                 prefetch
                                 aria-label="NusaPulse, ke ringkasan"
+                                className="group-data-[collapsible=icon]:justify-center"
                             >
                                 <AppLogo />
                             </Link>

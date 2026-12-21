@@ -15,7 +15,7 @@ export function ThemeToggle() {
             onClick={() => updateAppearance(dark ? 'light' : 'dark')}
             aria-label={`Ganti ke tema ${nextLabel}`}
             title={`Ganti ke tema ${nextLabel}`}
-            className="size-9 text-muted-foreground hover:text-foreground"
+            className="size-9 text-muted-foreground transition-transform duration-200 hover:text-foreground active:scale-95 [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-[cubic-bezier(.34,1.56,.64,1)] hover:[&_svg]:scale-110 hover:[&_svg]:rotate-[25deg]"
         >
             {dark ? <Sun /> : <Moon />}
         </Button>
