@@ -74,11 +74,7 @@ export function MetricFilters({
             </label>
             <label className="col-span-2 grid gap-1.5 text-xs font-medium text-muted-foreground sm:col-span-1">
                 Sampai tanggal
-                <Input
-                    type="date"
-                    name="to"
-                    defaultValue={filters.to ?? ''}
-                />
+                <Input type="date" name="to" defaultValue={filters.to ?? ''} />
             </label>
             <div className="col-span-2 flex items-end gap-2 sm:col-span-2 lg:col-span-1">
                 <Button type="submit" className="flex-1 lg:flex-none">

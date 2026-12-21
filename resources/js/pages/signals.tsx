@@ -28,7 +28,12 @@ type Signal = {
     status: Status;
     rank: number | null;
     components: {
-        price: { score: number | null; weight: number; rising: number; tracked: number };
+        price: {
+            score: number | null;
+            weight: number;
+            rising: number;
+            tracked: number;
+        };
         anomaly: { score: number | null; weight: number; count: number };
         rain: { score: number | null; weight: number; mm: number | null };
     };
@@ -37,7 +42,12 @@ type Signal = {
 
 type Props = {
     signals: Signal[];
-    summary: { waspada: number; perhatian: number; normal: number; nodata: number };
+    summary: {
+        waspada: number;
+        perhatian: number;
+        normal: number;
+        nodata: number;
+    };
     latest_price_date: string | null;
     weather_through: string | null;
     methodology: {
@@ -105,11 +115,36 @@ export default function Signals({
     weather_through,
     methodology,
 }: Props) {
-    const summaryItems: { key: Status; label: string; count: number; dot: string }[] = [
-        { key: 'waspada', label: 'Waspada', count: summary.waspada, dot: 'bg-up' },
-        { key: 'perhatian', label: 'Perhatian', count: summary.perhatian, dot: 'bg-warning' },
-        { key: 'normal', label: 'Normal', count: summary.normal, dot: 'bg-olive' },
-        { key: 'nodata', label: 'Belum ada data', count: summary.nodata, dot: 'bg-muted-foreground' },
+    const summaryItems: {
+        key: Status;
+        label: string;
+        count: number;
+        dot: string;
+    }[] = [
+        {
+            key: 'waspada',
+            label: 'Waspada',
+            count: summary.waspada,
+            dot: 'bg-up',
+        },
+        {
+            key: 'perhatian',
+            label: 'Perhatian',
+            count: summary.perhatian,
+            dot: 'bg-warning',
+        },
+        {
+            key: 'normal',
+            label: 'Normal',
+            count: summary.normal,
+            dot: 'bg-olive',
+        },
+        {
+            key: 'nodata',
+            label: 'Belum ada data',
+            count: summary.nodata,
+            dot: 'bg-muted-foreground',
+        },
     ];
 
     const weatherNote = weather_through
@@ -119,9 +154,7 @@ export default function Signals({
         latest_price_date
             ? `Harga terbaru ${formatDate(latest_price_date)}`
             : null,
-        weather_through
-            ? `Cuaca hingga ${formatDate(weather_through)}`
-            : null,
+        weather_through ? `Cuaca hingga ${formatDate(weather_through)}` : null,
     ]
         .filter(Boolean)
         .join(' · ');
@@ -208,7 +241,9 @@ export default function Signals({
                                                 <div
                                                     className={cn(
                                                         'h-full rounded-full',
-                                                        STATUS_BAR[signal.status],
+                                                        STATUS_BAR[
+                                                            signal.status
+                                                        ],
                                                     )}
                                                     style={{
                                                         width: `${signal.score ?? 0}%`,
@@ -225,10 +260,12 @@ export default function Signals({
                                             <ComponentRow
                                                 label="Tekanan harga"
                                                 weight={
-                                                    signal.components.price.weight
+                                                    signal.components.price
+                                                        .weight
                                                 }
                                                 score={
-                                                    signal.components.price.score
+                                                    signal.components.price
+                                                        .score
                                                 }
                                                 detail={`${signal.components.price.rising} dari ${signal.components.price.tracked} naik ≥${formatPct(methodology.rising_threshold_pct, false)}`}
                                             />
@@ -245,21 +282,22 @@ export default function Signals({
                                                 detail={
                                                     <>
                                                         {signal.components
-                                                            .anomaly.count > 0 ? (
+                                                            .anomaly.count >
+                                                        0 ? (
                                                             <Link
                                                                 href={
                                                                     anomalyHref
                                                                 }
                                                                 className="underline-offset-2 hover:underline"
                                                             >
-                                                                    {
-                                                                        signal
-                                                                            .components
-                                                                            .anomaly
-                                                                            .count
-                                                                    }{' '}
-                                                                    anomali
-                                                                </Link>
+                                                                {
+                                                                    signal
+                                                                        .components
+                                                                        .anomaly
+                                                                        .count
+                                                                }{' '}
+                                                                anomali
+                                                            </Link>
                                                         ) : (
                                                             '0 anomali'
                                                         )}{' '}
@@ -270,7 +308,8 @@ export default function Signals({
                                             <ComponentRow
                                                 label="Curah hujan"
                                                 weight={
-                                                    signal.components.rain.weight
+                                                    signal.components.rain
+                                                        .weight
                                                 }
                                                 score={
                                                     signal.components.rain.score
@@ -408,9 +447,7 @@ export default function Signals({
                                             ? `7 hari berakhir ${formatDate(weather_through)}`
                                             : '7 hari terakhir'}
                                         . Skor penuh{' '}
-                                        {formatNumber(
-                                            methodology.rain_full_mm,
-                                        )}{' '}
+                                        {formatNumber(methodology.rain_full_mm)}{' '}
                                         mm.
                                     </p>
                                 </li>
@@ -432,8 +469,7 @@ export default function Signals({
                                     <li className="flex items-center justify-between gap-3">
                                         <StatusPill status="perhatian" />
                                         <span className="text-xs text-muted-foreground tabular-nums">
-                                            skor ≥{' '}
-                                            {methodology.perhatian_min}
+                                            skor ≥ {methodology.perhatian_min}
                                         </span>
                                     </li>
                                     <li className="flex items-center justify-between gap-3">
@@ -456,9 +492,9 @@ export default function Signals({
                                 Komponen yang datanya tidak tersedia dikeluarkan
                                 dari perhitungan dan bobot komponen tersisa
                                 dinormalkan; data yang tidak ada tidak dihitung
-                                sebagai nol. Hujan dihitung dari sumber
-                                historis (utamakan Open-Meteo, lalu NASA POWER,
-                                tanpa prakiraan).
+                                sebagai nol. Hujan dihitung dari sumber historis
+                                (utamakan Open-Meteo, lalu NASA POWER, tanpa
+                                prakiraan).
                             </p>
 
                             <p className="border-l-2 pl-3 text-sm leading-relaxed">

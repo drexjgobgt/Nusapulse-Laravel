@@ -99,8 +99,8 @@ export default function PriceIndex({
                     {page.data.length === 0 ? (
                         <div className="p-4 sm:p-5">
                             <EmptyState title="Tidak ada harga untuk filter ini">
-                                Coba longgarkan rentang tanggal atau pilih
-                                semua wilayah.
+                                Coba longgarkan rentang tanggal atau pilih semua
+                                wilayah.
                             </EmptyState>
                         </div>
                     ) : (

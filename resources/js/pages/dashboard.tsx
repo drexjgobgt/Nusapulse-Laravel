@@ -116,7 +116,9 @@ export default function Dashboard(props: Props) {
                             {formatNumber(kpis.anomalies_week)}
                         </strong>
                         <span className="mt-auto flex flex-col gap-1 pt-4 text-xs leading-snug opacity-80">
-                            <span>Naik ≥15% sepekan dan di luar rentang 30 hari.</span>
+                            <span>
+                                Naik ≥15% sepekan dan di luar rentang 30 hari.
+                            </span>
                             <span className="inline-flex items-center gap-1 font-medium underline decoration-1 underline-offset-2">
                                 Lihat daftar
                                 <ArrowRight
@@ -174,7 +176,9 @@ export default function Dashboard(props: Props) {
                                 </div>
                                 <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
                                     <Delta value={last.wow} compact />
-                                    <span>sepekan · {formatDate(last.date)}</span>
+                                    <span>
+                                        sepekan · {formatDate(last.date)}
+                                    </span>
                                 </div>
                             </div>
                         )
@@ -397,7 +401,10 @@ export default function Dashboard(props: Props) {
                                 className="inline-flex h-8 items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                             >
                                 Semua anomali
-                                <ArrowRight className="size-3.5" aria-hidden="true" />
+                                <ArrowRight
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
                             </Link>
                         }
                     >
@@ -444,7 +451,10 @@ export default function Dashboard(props: Props) {
                                 className="inline-flex h-8 items-center gap-1 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                             >
                                 Detail
-                                <ArrowRight className="size-3.5" aria-hidden="true" />
+                                <ArrowRight
+                                    className="size-3.5"
+                                    aria-hidden="true"
+                                />
                             </Link>
                         }
                     >
@@ -522,9 +532,7 @@ function KpiBody({
 }
 
 function LegendItem({ children }: { children: ReactNode }) {
-    return (
-        <span className="inline-flex items-center gap-1.5">{children}</span>
-    );
+    return <span className="inline-flex items-center gap-1.5">{children}</span>;
 }
 
 function ChartTooltip({

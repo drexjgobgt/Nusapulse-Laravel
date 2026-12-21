@@ -92,8 +92,7 @@ export default function AnomalyShow({
         },
         {
             label: 'Skor z',
-            value:
-                anomaly.z === null ? '-' : anomaly.z.toLocaleString('id-ID'),
+            value: anomaly.z === null ? '-' : anomaly.z.toLocaleString('id-ID'),
             note: 'riwayat 30 hari',
         },
         {

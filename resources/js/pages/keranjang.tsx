@@ -19,12 +19,7 @@ import { Panel } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useChartColors } from '@/hooks/use-chart-colors';
-import {
-    formatDate,
-    formatPct,
-    formatRupiah,
-    shortDate,
-} from '@/lib/format';
+import { formatDate, formatPct, formatRupiah, shortDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { basket as basketRoute, compare } from '@/routes';
 import type { Option } from '@/types';
@@ -118,9 +113,7 @@ export default function Keranjang({
 }: Props) {
     const colors = useChartColors();
     const [regionId, setRegionId] = useState(filters.region);
-    const [items, setItems] = useState<Entry[]>(() =>
-        entriesFrom(filters.qty),
-    );
+    const [items, setItems] = useState<Entry[]>(() => entriesFrom(filters.qty));
     const [addId, setAddId] = useState('');
 
     useEffect(() => {
@@ -229,10 +222,7 @@ export default function Keranjang({
     );
     const contributors = contributorRows
         .filter((item) => item.contribution !== 0)
-        .sort(
-            (a, b) =>
-                Math.abs(b.contribution) - Math.abs(a.contribution),
-        )
+        .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
         .slice(0, 5);
 
     const completeRegions = basket.regions.filter((r) => r.complete);
@@ -276,8 +266,8 @@ export default function Keranjang({
                                 <EmptyState title="Keranjang masih kosong">
                                     <p>
                                         Tambah bahan di panel Atur keranjang
-                                        atau pakai preset keluarga untuk
-                                        mulai menghitung.
+                                        atau pakai preset keluarga untuk mulai
+                                        menghitung.
                                     </p>
                                     <Button
                                         type="button"
@@ -326,8 +316,16 @@ export default function Keranjang({
                                     <div className="mt-5 grid grid-cols-2 gap-3">
                                         {(
                                             [
-                                                ['7 hari', basket.totals.week, 'sepekan'],
-                                                ['30 hari', basket.totals.month, '30 hari'],
+                                                [
+                                                    '7 hari',
+                                                    basket.totals.week,
+                                                    'sepekan',
+                                                ],
+                                                [
+                                                    '30 hari',
+                                                    basket.totals.month,
+                                                    '30 hari',
+                                                ],
                                             ] as const
                                         ).map(([label, item, deltaLabel]) => (
                                             <div
@@ -393,7 +391,9 @@ export default function Keranjang({
                                                     />
                                                     <XAxis
                                                         dataKey="date"
-                                                        tickFormatter={shortDate}
+                                                        tickFormatter={
+                                                            shortDate
+                                                        }
                                                         tick={{
                                                             fill: colors.text,
                                                             fontSize: 11,
@@ -428,9 +428,7 @@ export default function Keranjang({
                                                         }
                                                         labelFormatter={(
                                                             value: string,
-                                                        ) =>
-                                                            formatDate(value)
-                                                        }
+                                                        ) => formatDate(value)}
                                                         contentStyle={{
                                                             background:
                                                                 'var(--popover)',
@@ -455,8 +453,8 @@ export default function Keranjang({
                                             </ResponsiveContainer>
                                         </div>
                                         <p className="mt-2 text-xs text-muted-foreground">
-                                            Garis dimulai setelah semua bahan
-                                            di keranjang punya harga.
+                                            Garis dimulai setelah semua bahan di
+                                            keranjang punya harga.
                                         </p>
                                     </figure>
                                 </Panel>
@@ -614,8 +612,7 @@ export default function Keranjang({
                                     {contributorRows.length === 0 ? (
                                         <EmptyState title="Belum ada pembanding sepekan">
                                             Belum ada bahan di keranjang ini
-                                            yang punya harga pembanding 7
-                                            hari.
+                                            yang punya harga pembanding 7 hari.
                                         </EmptyState>
                                     ) : contributors.length === 0 ? (
                                         <p className="text-sm text-muted-foreground">
@@ -678,7 +675,10 @@ export default function Keranjang({
                         description="Ubah wilayah dan jumlah bahan, lalu hitung ulang."
                         className="min-w-0"
                     >
-                        <form onSubmit={calculate} className="flex flex-col gap-4">
+                        <form
+                            onSubmit={calculate}
+                            className="flex flex-col gap-4"
+                        >
                             <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
                                 Wilayah
                                 <NativeSelect
@@ -687,12 +687,11 @@ export default function Keranjang({
                                         changeRegion(Number(e.target.value))
                                     }
                                 >
-                                    {!selectedRegionKnown &&
-                                        regionId > 0 && (
-                                            <option value={regionId}>
-                                                Wilayah terpilih
-                                            </option>
-                                        )}
+                                    {!selectedRegionKnown && regionId > 0 && (
+                                        <option value={regionId}>
+                                            Wilayah terpilih
+                                        </option>
+                                    )}
                                     {regions.map((region) => (
                                         <option
                                             key={region.id}
@@ -715,8 +714,9 @@ export default function Keranjang({
                                 ) : (
                                     <ul className="flex flex-col gap-2">
                                         {items.map((entry) => {
-                                            const commodity =
-                                                commodityById.get(entry.id);
+                                            const commodity = commodityById.get(
+                                                entry.id,
+                                            );
                                             if (!commodity) {
                                                 return null;
                                             }
@@ -752,8 +752,7 @@ export default function Keranjang({
                                                         onChange={(e) =>
                                                             updateQty(
                                                                 entry.id,
-                                                                e.target
-                                                                    .value,
+                                                                e.target.value,
                                                             )
                                                         }
                                                         onBlur={() =>
@@ -769,9 +768,7 @@ export default function Keranjang({
                                                         size="icon"
                                                         aria-label={`Hapus ${commodity.name}`}
                                                         onClick={() =>
-                                                            removeItem(
-                                                                entry.id,
-                                                            )
+                                                            removeItem(entry.id)
                                                         }
                                                         className="size-11 shrink-0 sm:size-10"
                                                     >
@@ -841,9 +838,8 @@ export default function Keranjang({
                                 </Button>
                             </div>
                             <p className="text-xs leading-relaxed text-muted-foreground">
-                                Perubahan jumlah berlaku setelah menekan
-                                Hitung keranjang. Tautan halaman ini bisa
-                                dibagikan.
+                                Perubahan jumlah berlaku setelah menekan Hitung
+                                keranjang. Tautan halaman ini bisa dibagikan.
                             </p>
                         </form>
                     </Panel>
@@ -856,8 +852,8 @@ export default function Keranjang({
                     >
                         {basket.items.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Pilih wilayah lain di daftar bawah untuk
-                                melihat harga di sana.
+                                Pilih wilayah lain di daftar bawah untuk melihat
+                                harga di sana.
                             </p>
                         ) : null}
 

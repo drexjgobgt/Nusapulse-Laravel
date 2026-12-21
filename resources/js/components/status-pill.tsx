@@ -20,7 +20,10 @@ const TONES: Record<string, { badge: string; dot: string }> = {
     waspada: { badge: 'bg-up-soft text-up', dot: 'bg-up' },
     perhatian: { badge: 'bg-warning-soft text-warning', dot: 'bg-warning' },
     normal: { badge: 'bg-olive-soft text-foreground', dot: 'bg-olive' },
-    nodata: { badge: 'border text-muted-foreground', dot: 'bg-muted-foreground' },
+    nodata: {
+        badge: 'border text-muted-foreground',
+        dot: 'bg-muted-foreground',
+    },
 };
 
 /** Pill shape is reserved for status. Solid ink marks the state that needs attention. */

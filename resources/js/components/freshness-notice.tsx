@@ -12,7 +12,10 @@ export function FreshnessNotice({ freshness }: { freshness: Freshness }) {
     if (!freshness.latest) {
         return (
             <div role="status" className={boxClass}>
-                <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Clock
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                />
                 <span>
                     Belum ada data harga. Admin bisa menarik data dari halaman
                     Pipeline, atau jalankan{' '}
@@ -35,8 +38,8 @@ export function FreshnessNotice({ freshness }: { freshness: Freshness }) {
                 <span>
                     <strong className="font-semibold">Data contoh.</strong>{' '}
                     Angka di halaman ini dibuat offline (sumber SEED) untuk
-                    demo, bukan harga pasar. Data contoh otomatis diganti
-                    begitu harga live dari PIHPS masuk.
+                    demo, bukan harga pasar. Data contoh otomatis diganti begitu
+                    harga live dari PIHPS masuk.
                 </span>
             </div>
         );
@@ -48,7 +51,10 @@ export function FreshnessNotice({ freshness }: { freshness: Freshness }) {
                 role="status"
                 className="flex items-start gap-3 rounded-lg border border-up/40 bg-up-soft p-4 text-sm leading-relaxed"
             >
-                <Clock className="mt-0.5 size-4 shrink-0 text-up" aria-hidden="true" />
+                <Clock
+                    className="mt-0.5 size-4 shrink-0 text-up"
+                    aria-hidden="true"
+                />
                 <span>
                     Harga terakhir tanggal {formatDate(freshness.latest)} (
                     {freshness.days_old} hari lalu). Cek status sumber di{' '}

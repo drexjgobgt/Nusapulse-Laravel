@@ -36,8 +36,8 @@ NusaPulse sudah menyimpan harga harian per komoditas × wilayah, anomali, cuaca,
 - 21 komoditas, 9 wilayah; `price_metrics` berisi 64 tanggal dari 2026-09-21 s.d. 2026-12-17. Semua komoditas memakai satuan `kg`.
 - Tanggal terakhir global (2026-12-17) tidak lengkap per wilayah: Kota Medan 20 baris, Kota Bandung/Semarang/Surabaya/Makassar 21, Kab. Jember/Denpasar 18, Kota Samarinda 0 (terakhir 2026-12-16), **Kab. Deli Serdang tidak punya baris `price_metrics` sama sekali**.
 - Karena itu jangan memakai satu tanggal global untuk semua wilayah/komoditas:
-  - Keranjang: ambil observasi terakhir per komoditas × wilayah dengan `observed_on <= latest` global.
-  - Sinyal: pakai tanggal terakhir masing-masing wilayah yang punya `price_metrics`; wilayah tanpa data berstatus `nodata`.
+    - Keranjang: ambil observasi terakhir per komoditas × wilayah dengan `observed_on <= latest` global.
+    - Sinyal: pakai tanggal terakhir masing-masing wilayah yang punya `price_metrics`; wilayah tanpa data berstatus `nodata`.
 - `price_metrics.rainfall_7d` kosong pada baris tanggal terakhir karena data cuaca historis berakhir 2026-12-16. Curah hujan harus dihitung dari `weather_observations` dengan aturan yang sama seperti `MetricsBuilder::dailyRain()`: abaikan `kind = FORECAST`, bila ada sumber live abaikan `SEED`, prioritas `OPEN_METEO > NASA_POWER > SEED`.
 - `Lookups::commodities()` belum mengembalikan `unit`; perlu ditambah `unit` (aditif, aman untuk pemakai lain) agar formulir keranjang bisa menampilkan satuan.
 - Rute diregenerasi Wayfinder saat build; helper baru akan muncul di `@/routes`.
@@ -65,25 +65,25 @@ NusaPulse sudah menyimpan harga harian per komoditas × wilayah, anomali, cuaca,
 - Bila query tidak punya kunci `qty` sama sekali (`$request->query->has('qty') === false`), pakai preset keluarga. Bila `qty` ada tetapi kosong/semua nol, keranjang kosong (jangan jatuh kembali ke preset).
 - Wilayah default: Kota Bandung bila ada, lalu wilayah pertama yang punya data, lalu wilayah pertama.
 - Preset keluarga (dicari berdasarkan nama komoditas, lewati bila tidak ada):
-  - Beras Kualitas Medium I — 10
-  - Daging Ayam Ras Segar — 1
-  - Telur Ayam Ras Segar — 1
-  - Bawang Merah Ukuran Sedang — 0.5
-  - Bawang Putih Ukuran Sedang — 0.25
-  - Cabai Rawit Merah — 0.25
-  - Minyak Goreng Kemasan Bermerk 1 — 2
-  - Gula Pasir Kualitas Premium — 1
+    - Beras Kualitas Medium I — 10
+    - Daging Ayam Ras Segar — 1
+    - Telur Ayam Ras Segar — 1
+    - Bawang Merah Ukuran Sedang — 0.5
+    - Bawang Putih Ukuran Sedang — 0.25
+    - Cabai Rawit Merah — 0.25
+    - Minyak Goreng Kemasan Bermerk 1 — 2
+    - Gula Pasir Kualitas Premium — 1
 
 ### Perhitungan (`App\Services\Basket\BasketBuilder`)
 
 - `latest` = `Lookups::latestDate()`; toleransi baseline = `config('nusapulse.wow_tolerance_days')` (3 hari).
 - Per bahan dengan qty > 0 di wilayah terpilih:
-  - `price`: metrik terbaru wilayah × komoditas dengan `observed_on <= latest`; bila tidak ada, komoditas masuk daftar `unavailable` (bukan dihitung Rp 0), tanggalnya `price_date`.
-  - `price7`: metrik terbaru dengan tanggal di `[price_date - 7 - tol, price_date - 7]`; `price30`: di `[price_date - 30 - tol, price_date - 30]`. Bila tidak ada → `null` dan persentase `null`.
-  - `contribution7 = qty × (price - price7)` (rupiah, bila `price7` ada).
+    - `price`: metrik terbaru wilayah × komoditas dengan `observed_on <= latest`; bila tidak ada, komoditas masuk daftar `unavailable` (bukan dihitung Rp 0), tanggalnya `price_date`.
+    - `price7`: metrik terbaru dengan tanggal di `[price_date - 7 - tol, price_date - 7]`; `price30`: di `[price_date - 30 - tol, price_date - 30]`. Bila tidak ada → `null` dan persentase `null`.
+    - `contribution7 = qty × (price - price7)` (rupiah, bila `price7` ada).
 - Total:
-  - `now` = Σ `qty × price` untuk semua bahan tersedia.
-  - Perbandingan 7 hari dan 30 hari hanya atas bahan yang punya baseline (`matched_items`): `now_matched`, `before`, `change`, `pct`, jumlah bahan. Jadi persentase tidak terdistorsi bahan tanpa baseline.
+    - `now` = Σ `qty × price` untuk semua bahan tersedia.
+    - Perbandingan 7 hari dan 30 hari hanya atas bahan yang punya baseline (`matched_items`): `now_matched`, `before`, `change`, `pct`, jumlah bahan. Jadi persentase tidak terdistorsi bahan tanpa baseline.
 - `series`: 30 titik harian berakhir di `latest`; tiap tanggal memakai harga terakhir yang diketahui per bahan di wilayah itu (carry forward), dijumlahkan dengan qty. Titik hanya berisi total bila **semua** bahan tersedia sudah punya harga pada atau sebelum tanggal itu; sebelum itu `total: null` (garis mulai saat lengkap, tidak menggambar total sebagian). Memerlukan query jendela ±45–60 hari ke belakang agar harga awal tersedia.
 - `regions`: untuk setiap wilayah, total keranjang yang sama memakai observasi terakhir per bahan (`<= latest`), ditambah `items_available` dan `items_total` (jumlah bahan keranjang dengan qty > 0). Wilayah yang punya semua bahan (`items_available === items_total`, `complete: true`) diperingkat naik berdasarkan total dan hanya mereka yang boleh diberi label "Termurah". Wilayah yang hanya punya sebagian bahan (`complete: false`, total tetap dihitung dari yang tersedia sebagai subtotal) dikelompokkan terpisah "Data belum lengkap (x/y bahan)" dan tidak ikut diperingkat. Wilayah tanpa satu pun harga → `total: null` ("Belum ada data"). Bila tidak ada wilayah yang lengkap, tidak ada label "Termurah".
 - Semua rupiah dibulatkan ke bilangan bulat; persentase 1 desimal.
@@ -116,11 +116,11 @@ NusaPulse sudah menyimpan harga harian per komoditas × wilayah, anomali, cuaca,
 
 Konstanta eksplisit di kelas (dikembalikan lewat `methodology()` untuk ditampilkan):
 
-| Komponen | Bobot | Input | Skor 0–100 | Ambang skor penuh |
-| --- | --- | --- | --- | --- |
-| Tekanan harga | 50% | baris `price_metrics` wilayah pada tanggal terakhir wilayah itu; `wow_pct` tidak null | `min(1, (porsi naik ≥5%) / 50%) × 100`; `tracked = 0 → null` | 50% komoditas naik ≥5% |
-| Anomali | 30% | jumlah `is_anomaly` wilayah dalam 7 hari berakhir di tanggal terakhir wilayah | `min(1, jumlah / 5) × 100` | 5 anomali |
-| Curah hujan | 20% | jumlah `rainfall_mm` 7 hari terakhir (helper bersama) | `min(1, mm / 150) × 100`; `rain7 = null → null` | 150 mm |
+| Komponen      | Bobot | Input                                                                                 | Skor 0–100                                                   | Ambang skor penuh      |
+| ------------- | ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ---------------------- |
+| Tekanan harga | 50%   | baris `price_metrics` wilayah pada tanggal terakhir wilayah itu; `wow_pct` tidak null | `min(1, (porsi naik ≥5%) / 50%) × 100`; `tracked = 0 → null` | 50% komoditas naik ≥5% |
+| Anomali       | 30%   | jumlah `is_anomaly` wilayah dalam 7 hari berakhir di tanggal terakhir wilayah         | `min(1, jumlah / 5) × 100`                                   | 5 anomali              |
+| Curah hujan   | 20%   | jumlah `rainfall_mm` 7 hari terakhir (helper bersama)                                 | `min(1, mm / 150) × 100`; `rain7 = null → null`              | 150 mm                 |
 
 - Komponen yang datanya tidak tersedia (`score: null`) tidak dihitung; `score` wilayah adalah rata-rata berbobot dari komponen yang tersedia dengan bobot dinormalkan ke jumlah bobot komponen tersedia. Contoh: bila tekanan harga `null` dan komponen lain tersedia, total = `(0.3 × anomali + 0.2 × hujan) / 0.5`. Dengan begitu data yang tidak ada tidak pernah dihitung sebagai nol (tenang) atau sebagai bahaya.
 - `score` akhir dibulatkan ke bilangan bulat 0–100.
@@ -135,11 +135,11 @@ Konstanta eksplisit di kelas (dikembalikan lewat `methodology()` untuk ditampilk
 - `PageHeader` "Sinyal dini wilayah" + penjelasan: indikator indikatif dari tekanan harga, anomali, dan curah hujan; bukan prediksi.
 - Baris ringkasan: jumlah wilayah `Waspada`, `Perhatian`, `Normal`, `Belum ada data`, plus tanggal data harga dan cuaca terakhir.
 - Grid kartu wilayah (`md:grid-cols-2`), sesuai peringkat:
-  - Kepala: peringkat + nama wilayah + `StatusPill` (`waspada`/`perhatian`/`normal`/`nodata`).
-  - Skor besar (tabular-nums) + batang CSS proporsional berwarna sesuai status; catatan tanggal harga wilayah.
-  - Tiga baris komponen: label, nilai nyata (mis. "6 dari 21 naik ≥5%", "6 anomali / 7 hari", "154 mm / 7 hari hingga 16 Des"), bobot, dan batang mini skor komponen. Komponen `null` ditulis "Belum cukup data" tanpa batang dan tanpa dihitung nol.
-  - "Pemicu utama": daftar 3 komoditas dengan `Delta` (`wow`) dan tautan: bila anomali → `anomali/{metric}`; selain itu → `harga?commodity=…&region=…`; jumlah anomali → `anomali?region=…`.
-  - Kartu `nodata`: pesan "Belum ada data harga untuk wilayah ini" tanpa skor/komponen harga.
+    - Kepala: peringkat + nama wilayah + `StatusPill` (`waspada`/`perhatian`/`normal`/`nodata`).
+    - Skor besar (tabular-nums) + batang CSS proporsional berwarna sesuai status; catatan tanggal harga wilayah.
+    - Tiga baris komponen: label, nilai nyata (mis. "6 dari 21 naik ≥5%", "6 anomali / 7 hari", "154 mm / 7 hari hingga 16 Des"), bobot, dan batang mini skor komponen. Komponen `null` ditulis "Belum cukup data" tanpa batang dan tanpa dihitung nol.
+    - "Pemicu utama": daftar 3 komoditas dengan `Delta` (`wow`) dan tautan: bila anomali → `anomali/{metric}`; selain itu → `harga?commodity=…&region=…`; jumlah anomali → `anomali?region=…`.
+    - Kartu `nodata`: pesan "Belum ada data harga untuk wilayah ini" tanpa skor/komponen harga.
 - Panel "Cara menghitung" di bawah: tabel/daftar bobot & ambang dari `methodology`, penjelasan bahwa komponen tanpa data dikeluarkan dan bobot dinormalkan, tanggal acuan, dan kalimat "Skor indikatif untuk menentukan prioritas pemeriksaan; bukan prediksi harga atau rekomendasi kebijakan."
 - Warna: `Waspada` merah (`up`/`up-soft`), `Perhatian` kuning (token baru `--warning`/`--warning-soft` di `app.css` terang & gelap + `@theme`), `Normal` zaitun (`olive`/`olive-soft`), `nodata` netral. Kontras teks ≥ 4.5:1 di kedua tema.
 

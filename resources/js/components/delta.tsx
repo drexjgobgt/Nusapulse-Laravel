@@ -18,7 +18,9 @@ export function Delta({
     className?: string;
 }) {
     if (value === null || value === undefined) {
-        return <span className={cn('text-muted-foreground', className)}>-</span>;
+        return (
+            <span className={cn('text-muted-foreground', className)}>-</span>
+        );
     }
 
     const up = value > 0.05;
