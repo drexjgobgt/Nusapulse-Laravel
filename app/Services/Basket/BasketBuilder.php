@@ -38,7 +38,17 @@ class BasketBuilder
         return $preset;
     }
 
-    /** @param array<int|string, int|float|string> $quantities */
+    /**
+     * @param  array<int|string, int|float|string>  $quantities
+     * @return array{
+     *     as_of: ?string,
+     *     items: list<array<string, mixed>>,
+     *     unavailable: list<array{commodity_id: int, name: string}>,
+     *     totals: array<string, mixed>,
+     *     series: list<array{date: string, total: ?int}>,
+     *     regions: list<array{region_id: int, name: string, total: ?int, items_available: int, items_total: int, complete: bool}>
+     * }
+     */
     public function build(Region $region, array $quantities): array
     {
         $active = [];

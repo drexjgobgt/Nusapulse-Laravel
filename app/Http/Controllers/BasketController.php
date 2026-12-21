@@ -43,7 +43,7 @@ class BasketController extends Controller
             $quantities = $preset;
         }
 
-        $region = Region::find($validated['region'] ?? 0)
+        $region = Region::whereKey($validated['region'] ?? 0)->first()
             ?? Region::where('name', 'Kota Bandung')->first()
             ?? Region::whereHas('metrics')->orderBy('id')->first()
             ?? Region::orderBy('id')->firstOrFail();

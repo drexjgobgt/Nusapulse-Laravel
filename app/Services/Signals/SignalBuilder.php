@@ -27,6 +27,15 @@ class SignalBuilder
 
     private const WINDOW_DAYS = 7;
 
+    /**
+     * @return array{
+     *     signals: list<array<string, mixed>>,
+     *     summary: array<string, int>,
+     *     latest_price_date: ?string,
+     *     weather_through: ?string,
+     *     methodology: array<string, mixed>
+     * }
+     */
     public function build(): array
     {
         $latestRaw = PriceMetric::query()
@@ -159,7 +168,7 @@ class SignalBuilder
                 }
             }
 
-            if ($priceDate === null || $available === []) {
+            if ($priceDate === null) {
                 $score = null;
                 $status = 'nodata';
             } else {
